@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Family">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="robots" content="noindex">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Family Dashboard</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #6b7280; --line: #e5e7eb;
+    --accent: #2563eb; --ok: #15803d; --warn: #b45309; --bad: #b91c1c; --chip: #eef2ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --card: #191c22; --text: #e8eaef; --muted: #9aa1ad; --line: #2a2f38;
+      --accent: #60a5fa; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --chip: #1e293b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) 16px 32px;
+    max-width: 720px; margin: 0 auto;
+  }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 15px; margin: 0; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .top p { margin: 2px 0 0; }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 20px; cursor: pointer;
+  }
+  .icon-btn.spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #widgets { display: grid; gap: 14px; }
+  @media (min-width: 700px) { #widgets { grid-template-columns: 1fr 1fr; } .w-calendar { grid-column: 1 / -1; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; min-height: 28px; }
+  .card .err { color: var(--bad); font-size: 14px; }
+  .skeleton { height: 64px; border-radius: 10px; background: linear-gradient(90deg, var(--line), transparent, var(--line)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  /* Fact of the day */
+  .w-fact { grid-column: 1 / -1; }
+  .w-fact .card-head { margin-bottom: 6px; }
+  .fact { margin: 0; font-size: 18px; line-height: 1.45; }
+
+  /* Weather */
+  .wx-now { display: flex; align-items: center; gap: 14px; }
+  .wx-icon { font-size: 48px; line-height: 1; }
+  .wx-temp { font-size: 44px; font-weight: 600; line-height: 1; }
+  .wx-desc { font-size: 15px; }
+  .wx-hours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; text-align: center; font-size: 14px; }
+  .wx-hours div { background: var(--bg); border-radius: 10px; padding: 8px 2px; }
+  .wx-hours b { display: block; font-size: 16px; }
+  .wx-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 14px; }
+
+  /* Packages */
+  .pkg-list { list-style: none; margin: 0; padding: 0; }
+  .pkg { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+  .pkg:first-child { border-top: 0; padding-top: 0; }
+  .pkg-carrier { flex: none; width: 58px; font-size: 12px; font-weight: 700; text-align: center; border-radius: 8px; padding: 4px 0; background: var(--chip); }
+  .pkg-body { min-width: 0; flex: 1; }
+  .pkg-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pkg-sub { font-size: 13px; color: var(--muted); }
+  .pkg-sub a { color: var(--accent); text-decoration: none; }
+  .tag { font-weight: 600; }
+  .pkg-window { font-weight: 600; color: var(--text); }
+  .tag.ok { color: var(--ok); } .tag.go { color: var(--accent); } .tag.warn { color: var(--warn); }
+  .section-label { font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-top: 12px; }
+  .empty { color: var(--muted); font-size: 15px; margin: 0; }
+
+  /* Calendar */
+  .day { margin-top: 12px; }
+  .day:first-child { margin-top: 0; }
+  .day-label { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .day-label.is-today { color: var(--accent); }
+  .ev { display: flex; gap: 10px; padding: 7px 0; align-items: baseline; }
+  .ev-time { flex: none; width: 70px; font-size: 13px; color: var(--muted); }
+  .ev-dot { flex: none; width: 8px; height: 8px; border-radius: 4px; transform: translateY(-1px); }
+  .ev-title { min-width: 0; }
+  .ev-where { font-size: 13px; color: var(--muted); }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.small { padding: 6px 12px; font-size: 14px; }
+
+  /* Add-event sheet */
+  dialog { border: 0; border-radius: 18px; padding: 0; width: min(520px, calc(100% - 24px)); background: var(--card); color: var(--text); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog form { padding: 20px; display: grid; gap: 12px; }
+  dialog h2 { font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--text); }
+  dialog label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  dialog label.check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 16px; }
+  dialog input:not([type=checkbox]), dialog select {
+    font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px;
+  }
+  dialog input[type=checkbox] { width: 20px; height: 20px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .actions { justify-content: flex-end; }
+  .actions > * { flex: none; }
+  .form-error { color: var(--bad); margin: 0; font-size: 14px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 15px; }
+</style>
+
+<style>
+  #setup { padding: 24px; max-width: 520px; margin: 40px auto; }
+</style>
+</head>
+<body>
+<div id="setup" hidden><h1>Family Dashboard</h1><p class="muted">This page needs its private link. Open the full link you were sent (the one ending in <code>#key=...</code>).</p></div>
+<div id="app" hidden>
+
+  <header class="top">
+    <div>
+      <h1 id="title"></h1>
+      <p id="today" class="muted"></p>
+    </div>
+    <button id="refresh" class="icon-btn" aria-label="Refresh">&#x21bb;</button>
+  </header>
+  <main id="widgets"></main>
+
+  <dialog id="event-dialog">
+    <form id="event-form" method="dialog">
+      <h2>Add event</h2>
+      <label>What<input name="title" required autocomplete="off" placeholder="Soccer practice"></label>
+      <label>Calendar<select name="calendarId"></select></label>
+      <label>Date<input name="date" type="date" required></label>
+      <label class="check"><input name="allDay" type="checkbox"> All day</label>
+      <div class="row times">
+        <label>Starts<input name="startTime" type="time" value="09:00"></label>
+        <label>Ends<input name="endTime" type="time" value="10:00"></label>
+      </div>
+      <label><span>Where <span class="muted">(optional)</span></span><input name="location" autocomplete="off"></label>
+      <p class="form-error" hidden></p>
+      <div class="row actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  
+</div>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbxzOvbhajuISebU804g8ICoV-PKeaMcFSX0GJbr2IZMIIaN0lX9eq5NzXFTFTAlogGs/exec';
+  // The private key lives only in the link after '#', which browsers never send to the web host.
+  var m = /key=([a-f0-9]+)/.exec(location.hash);
+  var key = m ? m[1] : null;
+  try { if (key) localStorage.setItem('dashKey', key); else key = localStorage.getItem('dashKey'); } catch (e) {}
+  if (!key) { document.getElementById('setup').hidden = false; return; }
+
+  function api(params) {
+    var qs = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    return fetch(API + '?' + qs + '&key=' + key, { redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'Request failed'); return j.data; });
+  }
+
+  // Stand-in for Apps Script's google.script.run so Client.html works unchanged.
+  var CALLS = {
+    getWidget: function (k, id, force) { return api({ api: 'widget', id: id, force: force ? '1' : '0' }); },
+    addCalendarEvent: function (k, ev) { return api({ api: 'addEvent', data: JSON.stringify(ev) }); }
+  };
+  function runner(ok, fail) {
+    var r = {
+      withSuccessHandler: function (f) { return runner(f, fail); },
+      withFailureHandler: function (f) { return runner(ok, f); }
+    };
+    Object.keys(CALLS).forEach(function (name) {
+      r[name] = function () { CALLS[name].apply(null, arguments).then(ok, fail); };
+    });
+    return r;
+  }
+  window.google = { script: { run: runner(function () {}, function () {}) } };
+
+  api({ api: 'config' }).then(function (cfg) {
+    window.DASH = cfg; window.DASH.key = key;
+    document.getElementById('app').hidden = false;
+    var s = document.createElement('script');
+    s.textContent = document.getElementById('client-src').textContent;
+    document.body.appendChild(s);
+    // Reload after midnight so "Today" rolls over on an always-on screen.
+    var now = new Date(), next = new Date(now); next.setHours(24, 1, 0, 0);
+    setTimeout(function () { location.reload(); }, next - now);
+  }).catch(function (err) {
+    var el = document.getElementById('setup');
+    el.querySelector('p').textContent = 'Could not load the dashboard: ' + err.message;
+    el.hidden = false;
+  });
+})();
+</script>
+<script type="text/plain" id="client-src">
+
+(function () {
+  var D = window.DASH;
+
+  // ---------- Server calls ----------
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      r[fn].apply(r, [D.key].concat(args));
+    });
+  }
+
+  // ---------- Helpers ----------
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'class') n.className = attrs[k];
+      else if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'style') n.setAttribute('style', attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function ymd(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function todayYmd() { return ymd(new Date()); }
+  function dayName(s) {
+    var t = todayYmd();
+    var tomorrow = ymd(new Date(Date.now() + 864e5));
+    if (s === t) return 'Today';
+    if (s === tomorrow) return 'Tomorrow';
+    return new Date(s + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  }
+  function timeOf(iso) {
+    return new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+  }
+  function toast(msg) {
+    var t = el('div', { class: 'toast', text: msg });
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2500);
+  }
+
+  // ---------- Widgets ----------
+  // To add a widget: add an entry here with a title and render(data, body, head),
+  // and a matching loader on the server (Code.gs WIDGET_LOADERS).
+  var WIDGETS = {
+    fact: { title: 'Fact of the day', render: renderFact, local: true },
+    weather: { title: 'Weather', render: renderWeather },
+    packages: { title: 'Packages', render: renderPackages },
+    calendar: { title: 'Calendar', render: renderCalendar, action: { label: '+ Add', onClick: openEventDialog } }
+  };
+
+  var WX = {
+    0: ['Clear', '☀️', '🌙'], 1: ['Mostly clear', '🌤️', '🌙'],
+    2: ['Partly cloudy', '⛅', '☁️'], 3: ['Cloudy', '☁️', '☁️'],
+    45: ['Fog', '🌫️'], 48: ['Freezing fog', '🌫️'],
+    51: ['Light drizzle', '🌦️'], 53: ['Drizzle', '🌦️'], 55: ['Heavy drizzle', '🌧️'],
+    56: ['Freezing drizzle', '🌧️'], 57: ['Freezing drizzle', '🌧️'],
+    61: ['Light rain', '🌦️'], 63: ['Rain', '🌧️'], 65: ['Heavy rain', '🌧️'],
+    66: ['Freezing rain', '🌧️'], 67: ['Freezing rain', '🌧️'],
+    71: ['Light snow', '🌨️'], 73: ['Snow', '🌨️'], 75: ['Heavy snow', '❄️'], 77: ['Snow grains', '🌨️'],
+    80: ['Showers', '🌦️'], 81: ['Showers', '🌧️'], 82: ['Heavy showers', '🌧️'],
+    85: ['Snow showers', '🌨️'], 86: ['Snow showers', '🌨️'],
+    95: ['Thunderstorms', '⛈️'], 96: ['Thunderstorms, hail', '⛈️'], 99: ['Thunderstorms, hail', '⛈️']
+  };
+  function wx(code, isDay) {
+    var w = WX[code] || ['', '🌡️'];
+    return { text: w[0], icon: (isDay === false && w[2]) || w[1] };
+  }
+
+  // Kid-friendly facts; one per day, same for everyone, cycling through the list.
+  var FACTS = [
+      "Octopuses have three hearts and blue blood.",
+      "A day on Venus is longer than a whole year on Venus.",
+      "Honey never spoils. Archaeologists have found edible honey in ancient Egyptian tombs.",
+      "A group of flamingos is called a flamboyance.",
+      "Sea otters hold hands while they sleep so they don't drift apart.",
+      "Bananas are berries, but strawberries are not.",
+      "Your nose can remember about 50,000 different smells.",
+      "A bolt of lightning is about five times hotter than the surface of the Sun.",
+      "Butterflies taste with their feet.",
+      "The Eiffel Tower can grow about 6 inches taller in summer because metal expands in the heat.",
+      "Cows have best friends and get stressed when they are separated.",
+      "There are more trees on Earth than stars in the Milky Way.",
+      "A snail can sleep for up to three years.",
+      "Sharks were around before trees existed.",
+      "Koalas sleep up to 22 hours a day.",
+      "The heart of a blue whale is about the size of a small car.",
+      "Wombat poop is shaped like little cubes.",
+      "An ostrich's eye is bigger than its brain.",
+      "Hummingbirds are the only birds that can fly backwards.",
+      "Jupiter is so big that all the other planets could fit inside it.",
+      "A shrimp's heart is in its head.",
+      "Polar bears have black skin under their white fur.",
+      "Penguins propose to their mates with a pebble.",
+      "Your bones are about five times stronger than steel of the same weight.",
+      "Starfish don't have brains.",
+      "The longest hiccuping spree lasted 68 years.",
+      "Cats spend about two-thirds of their lives asleep.",
+      "Some turtles can breathe through their bottoms.",
+      "A cloud can weigh more than a million pounds.",
+      "The moon has moonquakes.",
+      "Giraffes have the same number of neck bones as people: seven.",
+      "Dolphins give each other names using special whistles.",
+      "Frogs drink water through their skin.",
+      "A baby kangaroo is about the size of a jelly bean when it's born.",
+      "Elephants are the only mammals that can't jump.",
+      "There's enough water in Lake Superior to cover all of North and South America in a foot of water.",
+      "Owls can turn their heads about 270 degrees.",
+      "Saturn would float if you could find a bathtub big enough.",
+      "The fingerprints of a koala are almost identical to a human's.",
+      "A hippo's sweat is red and works like sunscreen.",
+      "Snowflakes almost always have six sides.",
+      "The tongue of a blue whale weighs as much as an elephant.",
+      "Rabbits' teeth never stop growing.",
+      "A day on Mars is just 37 minutes longer than a day on Earth.",
+      "Bees can recognize human faces.",
+      "Crocodiles can't stick out their tongues.",
+      "Horses can sleep standing up.",
+      "The Great Wall of China is over 13,000 miles long.",
+      "Sloths can hold their breath longer than dolphins, up to 40 minutes.",
+      "Ants don't have lungs. They breathe through tiny holes in their bodies.",
+      "The fastest land animal, the cheetah, can go from 0 to 60 mph in about 3 seconds.",
+      "Spiders aren't insects. They have eight legs, and insects have six.",
+      "Earth is the only planet not named after a god.",
+      "A newborn panda is smaller than a mouse.",
+      "Goats have rectangle-shaped pupils.",
+      "The Sahara Desert has snowed a few times.",
+      "A group of owls is called a parliament.",
+      "Your stomach makes a new layer of lining every few days so it doesn't digest itself.",
+      "Some fish can climb trees, like the mudskipper.",
+      "Squirrels plant thousands of trees by forgetting where they buried their nuts.",
+      "Bats are the only mammals that can truly fly.",
+      "A lightning bolt can heat the air around it to about 50,000 degrees Fahrenheit.",
+      "Male seahorses carry the babies.",
+      "The Moon is slowly drifting away from Earth, about 1.5 inches a year.",
+      "Zebras' stripes are as unique as fingerprints.",
+      "Camels have three eyelids to protect their eyes from sand.",
+      "A woodpecker can peck up to 20 times a second.",
+      "Dogs' noses are wet to help them absorb scent.",
+      "Peanuts aren't nuts. They're legumes, like beans and peas.",
+      "There are more possible ways to shuffle a deck of cards than there are atoms on Earth.",
+      "The Statue of Liberty was originally a shiny copper color before turning green.",
+      "Gorillas can catch human colds.",
+      "The smallest bone in your body is in your ear.",
+      "Light from the Sun takes about 8 minutes to reach Earth.",
+      "An adult human has 206 bones, but babies are born with about 300.",
+      "Some frogs can freeze solid in winter and thaw out alive in spring.",
+      "Slugs have four noses.",
+      "Rainbows are actually full circles. We usually only see half from the ground.",
+      "Tigers have striped skin, not just striped fur.",
+      "Lobsters taste with their legs.",
+      "The Pacific Ocean is wider than the Moon.",
+      "Dragonflies have been around for over 300 million years.",
+      "Antarctica is the largest desert in the world.",
+      "A caterpillar has about 4,000 muscles. People have about 600.",
+      "Flamingos are pink because of the shrimp and algae they eat.",
+      "Turtles have been on Earth since the time of the dinosaurs.",
+      "Dogs can understand about 150 words.",
+      "Earth spins at about 1,000 miles per hour at the equator.",
+      "Clouds look white because they scatter all colors of sunlight.",
+      "Platypuses glow blue-green under ultraviolet light.",
+      "Neptune has winds faster than the speed of sound on Earth.",
+      "A single strand of spider silk is stronger than steel of the same thickness.",
+      "Pineapples take about two years to grow."
+  ];
+
+  function renderFact(d, body) {
+    var now = new Date();
+    var day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 0, 1)) / 864e5);
+    var i = ((day % FACTS.length) + FACTS.length) % FACTS.length;
+    body.appendChild(el('p', { class: 'fact', text: FACTS[i] }));
+  }
+
+  function renderWeather(d, body) {
+    var now = wx(d.current.code, d.current.isDay);
+    var today = wx(d.today.code);
+    body.appendChild(el('div', { class: 'wx-now' }, [
+      el('div', { class: 'wx-icon', text: now.icon }),
+      el('div', {}, [
+        el('div', { class: 'wx-temp', text: d.current.temp + '°' }),
+        el('div', { class: 'wx-desc muted', text: now.text + ', feels like ' + d.current.feelsLike + '°' })
+      ])
+    ]));
+    body.appendChild(el('div', { class: 'wx-meta' }, [
+      el('span', {}, [el('b', { text: 'H ' + d.today.high + '°' }), ' / L ' + d.today.low + '°']),
+      el('span', { text: '💧 ' + d.today.rain + '% rain' }),
+      el('span', { text: '💨 ' + d.current.wind + ' mph' }),
+      el('span', { class: 'muted', text: today.text + ' today' })
+    ]));
+    var hours = el('div', { class: 'wx-hours' });
+    d.hours.forEach(function (h) {
+      hours.appendChild(el('div', {}, [
+        el('span', { class: 'muted', text: new Date(h.time).toLocaleTimeString(undefined, { hour: 'numeric' }) }),
+        el('b', { text: wx(h.code).icon + ' ' + h.temp + '°' }),
+        h.rain >= 20 ? el('span', { class: 'muted', text: h.rain + '%' }) : null
+      ]));
+    });
+    body.appendChild(hours);
+    body.appendChild(el('p', { class: 'muted', style: 'font-size:13px;margin:10px 0 0', text: d.place }));
+  }
+
+  var STATUS = {
+    out_for_delivery: ['Out for delivery', 'go'],
+    arriving: ['Arriving', ''],
+    digest: ['Expected', ''],
+    exception: ['Delayed', 'warn'],
+    shipped: ['On the way', ''],
+    delivered: ['Delivered', 'ok']
+  };
+
+  function pkgRow(p, showDay) {
+    var st = STATUS[p.status] || ['', ''];
+    var label = p.count > 1 ? p.count + ' ' + p.carrier + ' packages' : p.carrier + ' package';
+    var when = showDay ? (p.expected ? dayName(p.expected) : 'No date yet') : null;
+    return el('li', { class: 'pkg' }, [
+      el('span', { class: 'pkg-carrier', text: p.carrier }),
+      el('div', { class: 'pkg-body' }, [
+        el('div', { class: 'pkg-title', text: label + ' for ' + p.who }),
+        el('div', { class: 'pkg-sub' }, [
+          el('span', { class: 'tag ' + st[1], text: st[0] }),
+          when ? ' · ' + when : null,
+          p.window ? el('span', { class: 'pkg-window', text: ' \u00B7 ' + p.window }) : null
+        ])
+      ])
+    ]);
+  }
+
+  function renderPackages(d, body) {
+    (d.errors || []).forEach(function (e) { body.appendChild(el('p', { class: 'err', text: e })); });
+    var total = d.today.length + d.delivered.length;
+    if (!total) {
+      body.appendChild(el('p', { class: 'empty', text: 'Nothing expected today.' }));
+    } else {
+      var list = el('ul', { class: 'pkg-list' });
+      d.today.forEach(function (p) { list.appendChild(pkgRow(p)); });
+      d.delivered.forEach(function (p) { list.appendChild(pkgRow(p)); });
+      body.appendChild(list);
+    }
+    if (d.upcoming.length) {
+      var more = el('details', {}, [el('summary', { text: 'Coming up (' + d.upcoming.length + ')' })]);
+      var ul = el('ul', { class: 'pkg-list', style: 'margin-top:10px' });
+      d.upcoming.forEach(function (p) { ul.appendChild(pkgRow(p, true)); });
+      more.appendChild(ul);
+      body.appendChild(more);
+    }
+  }
+
+  function renderCalendar(d, body) {
+    (d.errors || []).forEach(function (e) { body.appendChild(el('p', { class: 'err', text: e })); });
+    var byDay = {};
+    d.events.forEach(function (ev) {
+      var key = ev.day || ymd(new Date(ev.start));
+      (byDay[key] = byDay[key] || []).push(ev);
+    });
+    var t = todayYmd();
+    if (!byDay[t]) byDay[t] = [];
+    Object.keys(byDay).sort().forEach(function (day) {
+      var block = el('div', { class: 'day' }, [el('div', { class: 'day-label' + (day === t ? ' is-today' : ''), text: dayName(day) })]);
+      if (!byDay[day].length) block.appendChild(el('p', { class: 'empty', text: 'Nothing scheduled.' }));
+      byDay[day].forEach(function (ev) {
+        block.appendChild(el('div', { class: 'ev' }, [
+          el('span', { class: 'ev-time', text: ev.allDay ? 'All day' : timeOf(ev.start) }),
+          el('span', { class: 'ev-dot', style: 'background:' + ev.color }),
+          el('div', { class: 'ev-title' }, [
+            ev.title,
+            ev.location ? el('div', { class: 'ev-where', text: ev.location }) : null
+          ])
+        ]));
+      });
+      body.appendChild(block);
+    });
+  }
+
+  // ---------- Add event ----------
+  var dialog = document.getElementById('event-dialog');
+  var form = document.getElementById('event-form');
+  D.calendars.forEach(function (c) { form.calendarId.appendChild(el('option', { value: c.id, text: c.name })); });
+  if (D.calendars.length < 2) form.calendarId.parentNode.hidden = true;
+  form.allDay.addEventListener('change', function () {
+    form.querySelector('.times').hidden = form.allDay.checked;
+  });
+  dialog.querySelector('[data-close]').addEventListener('click', function () { dialog.close(); });
+
+  function openEventDialog() {
+    form.reset();
+    form.date.value = todayYmd();
+    form.querySelector('.times').hidden = false;
+    form.querySelector('.form-error').hidden = true;
+    dialog.showModal();
+    form.title.focus();
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = form.querySelector('[type=submit]');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    call('addCalendarEvent', {
+      calendarId: form.calendarId.value,
+      title: form.title.value,
+      date: form.date.value,
+      allDay: form.allDay.checked,
+      startTime: form.startTime.value,
+      endTime: form.endTime.value,
+      location: form.location.value
+    }).then(function () {
+      dialog.close();
+      toast('Event added');
+      load('calendar', true);
+    }).catch(function (err) {
+      var p = form.querySelector('.form-error');
+      p.textContent = err.message || String(err); p.hidden = false;
+    }).then(function () { btn.disabled = false; btn.textContent = 'Save'; });
+  });
+
+  // ---------- Page ----------
+  var cards = {};
+  function buildCards() {
+    var main = document.getElementById('widgets');
+    if (D.widgets.indexOf('fact') < 0) D.widgets = ['fact'].concat(D.widgets);
+    D.widgets.forEach(function (id) {
+      var w = WIDGETS[id];
+      if (!w) return;
+      var head = el('div', { class: 'card-head' }, [el('h2', { text: w.title })]);
+      if (w.action) {
+        var b = el('button', { class: 'btn primary small', type: 'button', text: w.action.label });
+        b.addEventListener('click', w.action.onClick);
+        head.appendChild(b);
+      }
+      var body = el('div', {}, [el('div', { class: 'skeleton' })]);
+      main.appendChild(el('section', { class: 'card w-' + id }, [head, body]));
+      cards[id] = body;
+    });
+  }
+
+  function load(id, force) {
+    if (WIDGETS[id].local) {
+      cards[id].innerHTML = '';
+      WIDGETS[id].render(null, cards[id]);
+      return Promise.resolve();
+    }
+    return call('getWidget', id, !!force).then(function (data) {
+      cards[id].innerHTML = '';
+      WIDGETS[id].render(data, cards[id]);
+    }).catch(function (err) {
+      cards[id].innerHTML = '';
+      cards[id].appendChild(el('p', { class: 'err', text: 'Couldn\'t load: ' + (err.message || err) }));
+    });
+  }
+
+  function loadAll(force) {
+    var btn = document.getElementById('refresh');
+    btn.classList.add('spin');
+    return Promise.all(D.widgets.filter(function (id) { return cards[id]; })
+      .map(function (id) { return load(id, force); }))
+      .then(function () { btn.classList.remove('spin'); });
+  }
+
+  document.getElementById('title').textContent = D.title;
+  document.getElementById('today').textContent =
+    new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('refresh').addEventListener('click', function () { loadAll(true); });
+  buildCards();
+  loadAll(false);
+  setInterval(function () { loadAll(false); }, 10 * 60 * 1000);
+})();
+
+
+</script>
+</body>
+</html>
