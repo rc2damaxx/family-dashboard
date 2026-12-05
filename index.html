@@ -201,7 +201,7 @@
     ev.preventDefault();
     var v = document.getElementById('key-input').value.trim();
     var k = (/key=([a-f0-9]+)/.exec(v) || /^([a-f0-9]{16,})$/.exec(v) || [])[1];
-    if (!k) { alert('That doesn't look like the dashboard link.'); return; }
+    if (!k) { document.getElementById('key-input').value = ''; document.getElementById('key-input').placeholder = 'That link has no key. Try again.'; return; }
     try { localStorage.setItem('dashKey', k); } catch (e) {}
     location.replace(location.pathname + '#key=' + k);
     location.reload();
