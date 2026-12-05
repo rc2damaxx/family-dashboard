@@ -55,7 +55,8 @@
   #bg { position: fixed; inset: 0; z-index: -1; background: center / cover no-repeat; opacity: 0; transition: opacity .6s; }
   #bg.on { opacity: 1; }
   #bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.25); }
-  html.has-bg, html.has-bg body { background: #000; }
+  html.has-bg { background: #000; }
+  html.has-bg body { background: transparent; }
   html.has-bg .top h1, html.has-bg .top p { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
   html.has-bg .card { background: color-mix(in srgb, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   html.has-bg .icon-btn { background: color-mix(in srgb, var(--card) 75%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
