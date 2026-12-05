@@ -56,6 +56,8 @@
   #bg .scene { position: absolute; }
   #bg .sc { position: absolute; inset: 0; background-size: 100% 100%; transition: opacity 2s, filter 2s; }
   #bg .sc-clouds, #bg .sc-land { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+  #bg .sc-moon { position: absolute; width: 4%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; transition: opacity 2s; }
+  #bg .sc-moon svg { display: block; width: 100%; height: 100%; }
   #bg .sc-tint { mix-blend-mode: multiply; }
   #bg .sc-warm { mix-blend-mode: soft-light; }
   #bg .sc-lights { mix-blend-mode: screen; }
@@ -704,9 +706,9 @@
   }
   function sceneLook(alt) {
     var k = SCENE.keys, i = 0;
-    if (alt <= k[0].alt) return k[0];
+    if (alt <= k[0].alt) return Object.assign({}, k[0]);
     while (i < k.length - 1 && alt > k[i + 1].alt) i++;
-    if (i === k.length - 1) return k[i];
+    if (i === k.length - 1) return Object.assign({}, k[i]);
     var a = k[i], b = k[i + 1], t = (alt - a.alt) / (b.alt - a.alt), out = {};
     Object.keys(a).forEach(function (n) {
       out[n] = typeof a[n] === 'string' ? hexMix(a[n], b[n], t) : a[n] + (b[n] - a[n]) * t;
@@ -727,6 +729,37 @@
       az: Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)) / rad
     };
   }
+  // Moon position and phase (SunCalc maths). phase: 0 new, .25 first quarter, .5 full, .75 last quarter.
+  function moonInfo(date, lat, lon) {
+    var rad = Math.PI / 180, e = rad * 23.4397, d = date.getTime() / 864e5 - 0.5 + 2440588 - 2451545;
+    function ra(l, b) { return Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)); }
+    function dec(l, b) { return Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)); }
+    var L = rad * (218.316 + 13.176396 * d), M = rad * (134.963 + 13.064993 * d), F = rad * (93.272 + 13.229350 * d);
+    var l = L + rad * 6.289 * Math.sin(M), b = rad * 5.128 * Math.sin(F), dist = 385001 - 20905 * Math.cos(M);
+    var m = { ra: ra(l, b), dec: dec(l, b) };
+    var SM = rad * (357.5291 + 0.98560028 * d);
+    var SL = SM + rad * (1.9148 * Math.sin(SM) + 0.02 * Math.sin(2 * SM) + 0.0003 * Math.sin(3 * SM)) + rad * 102.9372 + Math.PI;
+    var s = { ra: ra(SL, 0), dec: dec(SL, 0) }, sdist = 149598000;
+    var H = rad * (280.16 + 360.9856235 * d) + rad * lon - m.ra, phi = rad * lat;
+    var alt = Math.asin(Math.sin(phi) * Math.sin(m.dec) + Math.cos(phi) * Math.cos(m.dec) * Math.cos(H));
+    var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(m.dec) * Math.cos(phi));
+    var elong = Math.acos(Math.sin(s.dec) * Math.sin(m.dec) + Math.cos(s.dec) * Math.cos(m.dec) * Math.cos(s.ra - m.ra));
+    var inc = Math.atan2(sdist * Math.sin(elong), dist - sdist * Math.cos(elong));
+    var angle = Math.atan2(Math.cos(s.dec) * Math.sin(s.ra - m.ra),
+      Math.sin(s.dec) * Math.cos(m.dec) - Math.cos(s.dec) * Math.sin(m.dec) * Math.cos(s.ra - m.ra));
+    return { alt: alt / rad, az: az / rad, fraction: (1 + Math.cos(inc)) / 2,
+             phase: 0.5 + 0.5 * inc * (angle < 0 ? -1 : 1) / Math.PI };
+  }
+  // SVG path for the lit part of the moon (northern-hemisphere view).
+  function moonPath(phase) {
+    var k = Math.cos(2 * Math.PI * phase), waxing = phase < 0.5, rx = Math.abs(k) * 50;
+    var sweep2 = waxing ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
+    return 'M50 0 A50 50 0 0 ' + (waxing ? 1 : 0) + ' 50 100 A' + rx.toFixed(2) + ' 50 0 0 ' + sweep2 + ' 50 0 Z';
+  }
+  // Where a body appears in the photo (percent). Compressed so the whole southern sky fits:
+  // due east is near the left edge, due west near the right, straight up near the top.
+  function skyX(az) { return 50 + az / 180 * 65; }
+  function skyY(alt) { return alt > 0 ? 42 - 38 * Math.sin(alt * Math.PI / 180) : 42 - alt * 1.3; }
   function sceneWhere() {
     try {
       var w = JSON.parse(localStorage.getItem('dashLatLon') || 'null');
@@ -737,7 +770,9 @@
   }
   function sceneNow() {
     var m = /suntime=(\d\d):(\d\d)/.exec(location.search);
+    var dm = /sundate=(\d{4})-(\d\d)-(\d\d)/.exec(location.search);
     var d = new Date();
+    if (dm) d.setFullYear(+dm[1], dm[2] - 1, +dm[3]);
     if (m) d.setHours(+m[1], +m[2], 0, 0);
     return d;
   }
@@ -745,7 +780,9 @@
     var url = SCENE_BASE + 'view.jpg';
     layer.innerHTML =
       '<div class="scene">' +
-      '<div class="sc sc-sky"></div><div class="sc sc-stars"></div><div class="sc sc-sun"></div>' +
+      '<div class="sc sc-sky"></div><div class="sc sc-stars"></div>' +
+      '<div class="sc-moon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49.5" fill="rgba(150,160,190,.22)"/><path fill="#f3efe0"/></svg></div>' +
+      '<div class="sc sc-sun"></div>' +
       '<div class="sc sc-clouds"></div><div class="sc sc-land"></div>' +
       '<div class="sc sc-tint"></div><div class="sc sc-warm"></div><div class="sc sc-lights"></div></div>';
     var q = function (c) { return layer.querySelector(c); };
@@ -762,11 +799,21 @@
       box.style.left = (vw - w) / 2 + 'px'; box.style.top = Math.min(0, (vh - h) * .35) + 'px';
     }
     function paint() {
-      var where = sceneWhere(), pos = sunPosition(sceneNow(), where.lat, where.lon), L = sceneLook(pos.alt);
+      var when = sceneNow(), where = sceneWhere(), pos = sunPosition(when, where.lat, where.lon), L = sceneLook(pos.alt);
+      var moon = moonInfo(when, where.lat, where.lon), moonEl = q('.sc-moon');
       var cloudy = window.DASH_WX_CODE == null ? 1 : window.DASH_WX_CODE;
       var overcast = cloudy >= 3 ? .8 : cloudy === 2 ? .45 : cloudy === 1 ? .25 : .12;
-      var x = 50 + pos.az / 140 * 100, y = 42 - pos.alt * 1.3;
+      var x = skyX(pos.az), y = skyY(pos.alt);
       var glow = L.glow * (1 - overcast * .55);
+      // Moon: same placement as the sun; faint by day, bright at night, hidden behind clouds and hills.
+      var moonUp = moon.alt > -2, night = Math.max(0, Math.min(1, (2 - pos.alt) / 10));
+      moonEl.style.left = skyX(moon.az) + '%';
+      moonEl.style.top = skyY(moon.alt) + '%';
+      moonEl.style.opacity = moonUp ? (.3 + .7 * night) : 0;
+      moonEl.querySelector('path').setAttribute('d', moonPath(moon.phase));
+      moonEl.style.boxShadow = '0 0 ' + (6 + 30 * moon.fraction * night) + 'px rgba(225,232,255,' + (.55 * moon.fraction * night) + ')';
+      // A bright moon lights up the yard a little at night.
+      if (moonUp) L.bri += .12 * moon.fraction * night * (1 - overcast * .6);
       q('.sc-sky').style.background = 'linear-gradient(to bottom, ' + L.top + ' 0%, ' + L.hor + ' 42%, ' + L.hor + ' 60%)';
       q('.sc-stars').style.opacity = L.stars * (1 - overcast);
       q('.sc-sun').style.background = pos.alt > -2
