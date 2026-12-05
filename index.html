@@ -93,6 +93,15 @@
   .w-fact { grid-column: 1 / -1; }
   .w-fact .card-head { margin-bottom: 6px; }
   .fact { margin: 0; font-size: 18px; line-height: 1.45; }
+  .daily-nav { display: flex; align-items: center; gap: 8px; }
+  .daily-arrow { width: 36px; height: 36px; font-size: 24px; line-height: 1; padding: 0 0 3px; }
+  .daily-dots { display: flex; gap: 5px; }
+  .daily-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); }
+  .daily-dots i.on { background: var(--accent); }
+  .daily-word { margin: 0 0 4px; font-size: 22px; }
+  .daily-word span { font-size: 14px; font-style: italic; }
+  .daily-example { margin: 6px 0 0; font-size: 15px; font-style: italic; color: var(--muted); }
+  .daily-by { margin: 6px 0 0; font-size: 14px; text-align: right; }
 
   /* Weather */
   .wx-now { display: flex; align-items: center; gap: 14px; }
@@ -543,11 +552,133 @@
       "Pineapples take about two years to grow."
   ];
 
-  function renderFact(d, body) {
+  var WORDS = [
+    ["curious", "adjective", "Wanting to learn or know more about something.", "The curious puppy sniffed every box in the garage."],
+    ["enormous", "adjective", "Very, very big.", "An enormous pumpkin sat on the porch."],
+    ["persevere", "verb", "To keep trying even when something is hard.", "She persevered until she could ride her bike with no hands."],
+    ["gleeful", "adjective", "Full of happy, bubbly joy.", "The kids gave a gleeful shout when it started to snow."],
+    ["observe", "verb", "To watch something carefully.", "We observed the ants carrying crumbs back to their hill."],
+    ["generous", "adjective", "Happy to share and give to others.", "It was generous of him to share his last cookie."],
+    ["migrate", "verb", "To travel from one place to another, often with the seasons.", "Monarch butterflies migrate to Mexico every fall."],
+    ["nocturnal", "adjective", "Awake at night and asleep during the day.", "Owls are nocturnal, so they hunt in the dark."],
+    ["resilient", "adjective", "Able to bounce back after something tough.", "The resilient little tree grew back after the storm."],
+    ["summit", "noun", "The very top of a mountain.", "We ate our snack at the summit of the trail."],
+    ["invent", "verb", "To make something new that no one has made before.", "Someday you might invent a robot that folds laundry."],
+    ["hibernate", "verb", "To sleep through the winter.", "Bears hibernate in cozy dens until spring."],
+    ["courage", "noun", "Being brave even when you feel scared.", "It took courage to sing in front of the class."],
+    ["dazzling", "adjective", "So bright or amazing it is hard to look away.", "The fireworks were dazzling."],
+    ["predict", "verb", "To say what you think will happen next.", "Can you predict what the weather will be tomorrow?"],
+    ["habitat", "noun", "The natural home of an animal or plant.", "A pond is the perfect habitat for frogs."],
+    ["cooperate", "verb", "To work together as a team.", "We cooperated to build the biggest snow fort ever."],
+    ["fragile", "adjective", "Easy to break, so handle with care.", "The bird's egg is very fragile."],
+    ["imagine", "verb", "To make a picture of something in your mind.", "Imagine a dog that can talk!"],
+    ["marvelous", "adjective", "Wonderful and amazing.", "We had a marvelous day at the lake."],
+    ["echo", "noun", "A sound that bounces back to you.", "We shouted into the cave and heard an echo."],
+    ["grateful", "adjective", "Feeling thankful.", "I'm grateful for my family and my dogs."],
+    ["investigate", "verb", "To look closely to find out the truth.", "The detective investigated the missing socks."],
+    ["galaxy", "noun", "A huge group of billions of stars.", "Our sun is one star in the Milky Way galaxy."],
+    ["patient", "adjective", "Able to wait calmly.", "Be patient, the cookies are almost done."],
+    ["cascade", "noun", "A small waterfall, or water tumbling down.", "A cascade of water splashed over the rocks."],
+    ["thrilled", "adjective", "Super excited and happy.", "He was thrilled to see his grandma."],
+    ["camouflage", "noun", "Colors or patterns that help something blend in.", "A chameleon uses camouflage to hide."],
+    ["determined", "adjective", "Not giving up on a goal.", "She was determined to finish the puzzle."],
+    ["sparkle", "verb", "To shine with little flashes of light.", "The frost made the grass sparkle in the morning."],
+    ["evaporate", "verb", "When a liquid turns into a gas and floats away.", "The puddle evaporated in the hot sun."],
+    ["considerate", "adjective", "Thinking about other people's feelings.", "It was considerate of you to hold the door."],
+    ["expedition", "noun", "A trip taken to explore or discover something.", "We went on an expedition to find the best rock."],
+    ["whimsical", "adjective", "Playful and a little silly or magical.", "The book had whimsical drawings of flying fish."],
+    ["ancient", "adjective", "Very, very old.", "Dinosaurs lived in ancient times."],
+    ["compassion", "noun", "Caring about others when they are sad or hurt.", "He showed compassion by helping his friend up."],
+    ["orbit", "verb", "To travel in a circle around something in space.", "The moon orbits the Earth."],
+    ["tranquil", "adjective", "Calm and peaceful.", "The lake was tranquil early in the morning."],
+    ["discover", "verb", "To find something for the first time.", "We discovered a bird's nest in the bush."],
+    ["vibrant", "adjective", "Bright, colorful and full of life.", "The fall leaves were vibrant reds and yellows."],
+    ["ingenious", "adjective", "Very clever and creative.", "Using a box as a sled was an ingenious idea."],
+    ["blizzard", "noun", "A big snowstorm with strong winds.", "School was closed because of the blizzard."],
+    ["loyal", "adjective", "Always sticking by someone.", "Our dogs are loyal and follow us everywhere."],
+    ["constellation", "noun", "A group of stars that makes a picture in the sky.", "The Big Dipper is part of a constellation."],
+    ["hilarious", "adjective", "Extremely funny.", "The joke was so hilarious that milk came out of his nose."]
+  ];
+  var QUOTES = [
+    ["Slow and steady wins the race.", "Aesop"],
+    ["A person's a person, no matter how small.", "Dr. Seuss, Horton Hears a Who!"],
+    ["Today you are You, that is truer than true. There is no one alive who is Youer than You.", "Dr. Seuss"],
+    ["The more that you read, the more things you will know. The more that you learn, the more places you'll go.", "Dr. Seuss"],
+    ["Unless someone like you cares a whole awful lot, nothing is going to get better. It's not.", "Dr. Seuss, The Lorax"],
+    ["Imagination is more important than knowledge.", "Albert Einstein"],
+    ["Life is like riding a bicycle. To keep your balance, you must keep moving.", "Albert Einstein"],
+    ["Alone we can do so little; together we can do so much.", "Helen Keller"],
+    ["Keep your face to the sunshine and you cannot see a shadow.", "Helen Keller"],
+    ["The only way to have a friend is to be one.", "Ralph Waldo Emerson"],
+    ["Do what you can, with what you have, where you are.", "Theodore Roosevelt"],
+    ["That's one small step for man, one giant leap for mankind.", "Neil Armstrong"],
+    ["Try to be a rainbow in someone's cloud.", "Maya Angelou"],
+    ["You can't use up creativity. The more you use, the more you have.", "Maya Angelou"],
+    ["I am not afraid of storms, for I am learning how to sail my ship.", "Louisa May Alcott, Little Women"],
+    ["Second star to the right, and straight on till morning.", "J. M. Barrie, Peter Pan"],
+    ["Not all those who wander are lost.", "J. R. R. Tolkien"],
+    ["Hope is the thing with feathers.", "Emily Dickinson"],
+    ["No one is useless in this world who lightens the burdens of another.", "Charles Dickens"],
+    ["Well done is better than well said.", "Benjamin Franklin"],
+    ["The journey of a thousand miles begins with one step.", "Lao Tzu"],
+    ["Fall seven times, stand up eight.", "Japanese proverb"],
+    ["If you want to go fast, go alone. If you want to go far, go together.", "African proverb"],
+    ["Many hands make light work.", "Proverb"],
+    ["Do. Or do not. There is no try.", "Yoda, The Empire Strikes Back"],
+    ["It's kind of fun to do the impossible.", "Walt Disney"],
+    ["Curiosity is the wick in the candle of learning.", "William Arthur Ward"],
+    ["Learning never exhausts the mind.", "Leonardo da Vinci"],
+    ["Wonder is the beginning of wisdom.", "Socrates"],
+    ["It is not the mountain we conquer, but ourselves.", "Edmund Hillary"],
+    ["No act of kindness, no matter how small, is ever wasted.", "Aesop"],
+    ["Kind words can be short and easy to speak, but their echoes are truly endless.", "Mother Teresa"]
+  ];
+
+  // Fact, word and quote of the day: one card, left/right arrows (or swipe) to cycle.
+  var DAILY = [
+    { title: 'Fact of the day', list: function () { return FACTS; }, show: function (item, box) {
+      box.appendChild(el('p', { class: 'fact', text: item }));
+    } },
+    { title: 'Word of the day', list: function () { return WORDS; }, show: function (w, box) {
+      box.appendChild(el('p', { class: 'daily-word' }, [el('b', { text: w[0] }), el('span', { class: 'muted', text: ' ' + w[1] })]));
+      box.appendChild(el('p', { class: 'fact', text: w[2] }));
+      box.appendChild(el('p', { class: 'daily-example', text: '\u201C' + w[3] + '\u201D' }));
+    } },
+    { title: 'Quote of the day', list: function () { return QUOTES; }, show: function (q, box) {
+      box.appendChild(el('p', { class: 'fact daily-quote', text: '\u201C' + q[0] + '\u201D' }));
+      box.appendChild(el('p', { class: 'daily-by muted', text: '\u2014 ' + q[1] }));
+    } }
+  ];
+  var dailySlide = 0;
+  function dayNumber() {
     var now = new Date();
-    var day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 0, 1)) / 864e5);
-    var i = ((day % FACTS.length) + FACTS.length) % FACTS.length;
-    body.appendChild(el('p', { class: 'fact', text: FACTS[i] }));
+    return Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 0, 1)) / 864e5);
+  }
+  function renderFact(d, body) {
+    var card = body.parentNode;
+    card.classList.add('daily');
+    var title = card.querySelector('.card-head h2');
+    var head = card.querySelector('.card-head');
+    if (!head.querySelector('.daily-nav')) {
+      var prev = el('button', { type: 'button', class: 'icon-btn daily-arrow', 'aria-label': 'Previous', text: '\u2039' });
+      var dots = el('span', { class: 'daily-dots' });
+      var next = el('button', { type: 'button', class: 'icon-btn daily-arrow', 'aria-label': 'Next', text: '\u203A' });
+      head.appendChild(el('div', { class: 'daily-nav' }, [prev, dots, next]));
+      function go(step) { dailySlide = (dailySlide + step + DAILY.length) % DAILY.length; body.innerHTML = ''; renderFact(null, body); }
+      prev.addEventListener('click', function () { go(-1); });
+      next.addEventListener('click', function () { go(1); });
+      var startX = null;
+      body.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+      body.addEventListener('touchend', function (e) {
+        if (startX == null) return;
+        var dx = e.changedTouches[0].clientX - startX; startX = null;
+        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      });
+    }
+    var slide = DAILY[dailySlide], list = slide.list(), n = dayNumber();
+    title.textContent = slide.title;
+    head.querySelector('.daily-dots').innerHTML = DAILY.map(function (s, i) { return '<i' + (i === dailySlide ? ' class="on"' : '') + '></i>'; }).join('');
+    slide.show(list[((n % list.length) + list.length) % list.length], body);
   }
 
   function renderWeather(d, body) {
