@@ -10,6 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="dash-build" content="1aedb764b3d0">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -371,6 +372,18 @@
     var s = document.createElement('script');
     s.textContent = document.getElementById('client-src').textContent;
     document.body.appendChild(s);
+    // Pick up new versions of this page without anyone having to close the app:
+    // every 5 minutes, and whenever the app comes back to the screen.
+    function checkForUpdate() {
+      fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.text(); })
+        .then(function (html) {
+          var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
+          if (m && m[1] !== '1aedb764b3d0') location.reload();
+        }).catch(function () {});
+    }
+    setInterval(checkForUpdate, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkForUpdate(); });
     // Reload after midnight so "Today" rolls over on an always-on screen.
     var now = new Date(), next = new Date(now); next.setHours(24, 1, 0, 0);
     setTimeout(function () { location.reload(); }, next - now);
