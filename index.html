@@ -50,6 +50,23 @@
   .skeleton { height: 64px; border-radius: 10px; background: linear-gradient(90deg, var(--line), transparent, var(--line)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
   @keyframes shimmer { to { background-position: -200% 0; } }
 
+  /* Background photo */
+  .top-actions { display: flex; gap: 8px; }
+  #bg { position: fixed; inset: 0; z-index: -1; background: center / cover no-repeat; opacity: 0; transition: opacity .6s; }
+  #bg.on { opacity: 1; }
+  #bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.25); }
+  html.has-bg, html.has-bg body { background: #000; }
+  html.has-bg .top h1, html.has-bg .top p { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  html.has-bg .card { background: color-mix(in srgb, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  html.has-bg .icon-btn { background: color-mix(in srgb, var(--card) 75%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .bg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 60vh; overflow-y: auto; }
+  .bg-opt { position: relative; border: 2px solid transparent; border-radius: 12px; padding: 0; overflow: hidden; cursor: pointer; aspect-ratio: 4 / 3; background: var(--bg) center / cover; color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .bg-opt span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; background: linear-gradient(transparent, rgba(0,0,0,.7)); text-align: left; }
+  .bg-opt.none span, .bg-opt.daily span { background: none; color: var(--text); text-align: center; top: 0; display: flex; align-items: center; justify-content: center; padding: 6px; }
+  .bg-opt.daily { background: linear-gradient(135deg, #f59e0b55, #3b82f655); }
+  .bg-opt.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .bg-credit { font-size: 12px; margin: 0; }
+
   /* Fact of the day */
   .w-fact { grid-column: 1 / -1; }
   .w-fact .card-head { margin-bottom: 6px; }
@@ -124,12 +141,16 @@
 <div id="setup" hidden><h1>Family Dashboard</h1><p class="muted">This page needs its private link. Open the full link you were sent (the one ending in <code>#key=...</code>).</p></div>
 <div id="app" hidden>
 
+  <div id="bg" aria-hidden="true"></div>
   <header class="top">
     <div>
       <h1 id="title"></h1>
       <p id="today" class="muted"></p>
     </div>
-    <button id="refresh" class="icon-btn" aria-label="Refresh">&#x21bb;</button>
+    <div class="top-actions">
+      <button id="edit-bg" class="icon-btn" aria-label="Change background">&#x270E;</button>
+      <button id="refresh" class="icon-btn" aria-label="Refresh">&#x21bb;</button>
+    </div>
   </header>
   <main id="widgets"></main>
 
@@ -149,6 +170,17 @@
       <div class="row actions">
         <button type="button" class="btn ghost" data-close>Cancel</button>
         <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="bg-dialog">
+    <form method="dialog">
+      <h2>Background</h2>
+      <div id="bg-grid" class="bg-grid"></div>
+      <p class="muted bg-credit">Photos from Unsplash. Your choice is saved on this device only.</p>
+      <div class="row actions">
+        <button type="submit" class="btn primary">Done</button>
       </div>
     </form>
   </dialog>
@@ -565,6 +597,70 @@
       .map(function (id) { return load(id, force); }))
       .then(function () { btn.classList.remove('spin'); });
   }
+
+  // ---------- Background photo (saved per device) ----------
+  var BACKGROUNDS = [
+    ['beach', 'Beach', '1507525428034-b723cf961d3e'],
+    ['tropical', 'Tropical beach', '1519046904884-53103b34b206'],
+    ['peaks', 'Mountain peaks', '1506905925346-21bda4d32df4'],
+    ['valley', 'Mountain valley', '1464822759023-fed622ff2c3b'],
+    ['plains', 'Plains', '1500382017468-9049fed747ef'],
+    ['farm', 'Farm', '1500076656116-558758c991c1'],
+    ['forest', 'Forest', '1441974231531-c6227db76b6e'],
+    ['lake', 'Lake', '1501785888041-af3ef285b470'],
+    ['desert', 'Desert', '1509316785289-025f5b846b35'],
+    ['hills', 'Green hills', '1472214103451-9374bd1c798e'],
+    ['misty', 'Misty hills', '1470071459604-3b5ec3a7fe05'],
+    ['snow', 'Snowy woods', '1491002052546-bf38f186af56'],
+    ['sunset', 'Sunset dock', '1495616811223-4d98c6e9c869'],
+    ['autumn', 'Autumn', '1507371341162-763b5e419408'],
+    ['waterfall', 'Waterfall', '1432405972618-c60b0225b8f9'],
+    ['alpenglow', 'Alpenglow', '1508739773434-c26b3d09e071']
+  ];
+  function photoUrl(id, w) {
+    return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&q=70&w=' + w;
+  }
+  function savedBg() { try { return localStorage.getItem('dashBg') || 'none'; } catch (e) { return 'none'; } }
+  function applyBg(choice) {
+    try { localStorage.setItem('dashBg', choice); } catch (e) {}
+    var layer = document.getElementById('bg');
+    var pick = choice;
+    if (choice === 'daily') pick = BACKGROUNDS[Math.floor(Date.now() / 864e5) % BACKGROUNDS.length][0];
+    var bg = BACKGROUNDS.filter(function (b) { return b[0] === pick; })[0];
+    if (!bg) {
+      layer.classList.remove('on');
+      document.documentElement.classList.remove('has-bg');
+      return;
+    }
+    var w = Math.min(2400, Math.round(Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1)));
+    var url = photoUrl(bg[2], w);
+    var img = new Image();
+    img.onload = function () {
+      layer.style.backgroundImage = 'url("' + url + '")';
+      layer.classList.add('on');
+      document.documentElement.classList.add('has-bg');
+    };
+    img.src = url;
+  }
+  function openBgDialog() {
+    var grid = document.getElementById('bg-grid');
+    var current = savedBg();
+    grid.innerHTML = '';
+    var opts = [['none', 'No photo'], ['daily', 'New one each day']].concat(BACKGROUNDS);
+    opts.forEach(function (b) {
+      var btn = el('button', { type: 'button', class: 'bg-opt' + (b[2] ? '' : ' ' + b[0]) + (b[0] === current ? ' selected' : '') }, [el('span', { text: b[1] })]);
+      if (b[2]) btn.style.backgroundImage = 'url("' + photoUrl(b[2], 300) + '")';
+      btn.addEventListener('click', function () {
+        grid.querySelectorAll('.selected').forEach(function (n) { n.classList.remove('selected'); });
+        btn.classList.add('selected');
+        applyBg(b[0]);
+      });
+      grid.appendChild(btn);
+    });
+    document.getElementById('bg-dialog').showModal();
+  }
+  document.getElementById('edit-bg').addEventListener('click', openBgDialog);
+  applyBg(savedBg());
 
   document.getElementById('title').textContent = D.title;
   document.getElementById('today').textContent =
