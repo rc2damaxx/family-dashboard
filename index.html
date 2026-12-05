@@ -379,7 +379,8 @@
         .then(function (r) { return r.text(); })
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
-          if (m && m[1] !== '1aedb764b3d0') location.reload();
+          // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
+          if (m && m[1] !== '1aedb764b3d0') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
