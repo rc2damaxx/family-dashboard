@@ -78,7 +78,7 @@
   .bg-section { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 6px; }
   .bg-credit { font-size: 12px; margin: 0; }
 
-  /* Side buttons (run Apple Shortcuts) */
+  /* Side buttons (Money) */
   .side-btns { position: fixed; right: max(10px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 5; }
   .side-btn { display: grid; place-items: center; gap: 2px; width: 64px; height: 64px; border-radius: 18px; text-decoration: none;
     color: var(--text); background: color-mix(in srgb, var(--card) 85%, transparent); border: 1px solid var(--line);
@@ -228,14 +228,10 @@
   </header>
   <main id="widgets"></main>
 
-  <!-- Runs the "TV Off" Shortcut on this iPad/iPhone (see README: Apple TV button). -->
   <nav class="side-btns">
     <button class="side-btn" id="money-btn" type="button" aria-label="Kids' money">
       <span class="side-ico money-ico">&#x1F4B0;</span><span>Money</span>
     </button>
-    <a class="side-btn" href="shortcuts://run-shortcut?name=TV%20Off" aria-label="Turn off Apple TV">
-      <span class="side-ico">&#x23FB;</span><span>TV off</span>
-    </a>
   </nav>
 
   <!-- Kids' money page (Money button). Goes back home after 60 seconds of no touches. -->
