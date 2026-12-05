@@ -78,6 +78,17 @@
   .bg-section { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 6px; }
   .bg-credit { font-size: 12px; margin: 0; }
 
+  /* Side buttons (run Apple Shortcuts) */
+  .side-btns { position: fixed; right: max(10px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 5; }
+  .side-btn { display: grid; place-items: center; gap: 2px; width: 64px; height: 64px; border-radius: 18px; text-decoration: none;
+    color: var(--text); background: color-mix(in srgb, var(--card) 85%, transparent); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 11px; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  .side-btn .side-ico { font-size: 24px; line-height: 1; color: var(--bad); }
+  .side-btn:active { transform: scale(.94); }
+  /* Keep cards clear of the side buttons on wide screens; on phones they float over the edge. */
+  @media (min-width: 700px) { body { padding-right: 96px; } }
+  @media (max-width: 699px) { body { padding-bottom: 96px; } .side-btns { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); transform: none; } .side-btn { width: 56px; height: 56px; } }
+
   /* Fact of the day */
   .w-fact { grid-column: 1 / -1; }
   .w-fact .card-head { margin-bottom: 6px; }
@@ -166,6 +177,13 @@
     </div>
   </header>
   <main id="widgets"></main>
+
+  <!-- Runs the "TV Off" Shortcut on this iPad/iPhone (see README: Apple TV button). -->
+  <nav class="side-btns">
+    <a class="side-btn" href="shortcuts://run-shortcut?name=TV%20Off" aria-label="Turn off Apple TV">
+      <span class="side-ico">&#x23FB;</span><span>TV off</span>
+    </a>
+  </nav>
 
   <dialog id="event-dialog">
     <form id="event-form" method="dialog">
