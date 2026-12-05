@@ -66,6 +66,7 @@
   .bg-opt.none span, .bg-opt.daily span { background: none; color: var(--text); text-align: center; top: 0; display: flex; align-items: center; justify-content: center; padding: 6px; }
   .bg-opt.daily { background: linear-gradient(135deg, #f59e0b55, #3b82f655); }
   .bg-opt.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .bg-section { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 6px; }
   .bg-credit { font-size: 12px; margin: 0; }
 
   /* Fact of the day */
@@ -618,46 +619,88 @@
     ['waterfall', 'Waterfall', '1432405972618-c60b0225b8f9'],
     ['alpenglow', 'Alpenglow', '1508739773434-c26b3d09e071']
   ];
+  // Abstract designs drawn by the browser: sharp on any screen, nothing to download.
+  function mesh(base, spots) {
+    return spots.map(function (s) {
+      return 'radial-gradient(at ' + s[0] + ' ' + s[1] + ', ' + s[2] + ' 0, transparent ' + (s[3] || '55%') + ')';
+    }).join(', ') + ', ' + base;
+  }
+  function svgBg(top, bottom, fills, shape) {
+    var paths = fills.map(function (f, i) {
+      var y = 420 + i * 120, a = 60 + i * 25;
+      var d = shape === 'dunes'
+        ? 'M0 ' + y + ' C 360 ' + (y - a * 2) + ', 720 ' + (y + a) + ', 1440 ' + (y - a) + ' V900 H0 Z'
+        : 'M0 ' + y + ' C 240 ' + (y - a) + ', 480 ' + (y + a) + ', 720 ' + y + ' S 1200 ' + (y - a) + ', 1440 ' + y + ' V900 H0 Z';
+      return '<path d="' + d + '" fill="' + f + '"/>';
+    }).join('');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + top + '"/>' +
+      '<stop offset="1" stop-color="' + bottom + '"/></linearGradient></defs><rect width="1440" height="900" fill="url(#g)"/>' + paths + '</svg>';
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  }
+  var DESIGNS = [
+    ['d-aurora', 'Aurora', mesh('#0b1026', [['15%', '20%', '#22d3ee'], ['85%', '25%', '#a855f7'], ['50%', '95%', '#10b981', '60%']])],
+    ['d-sunset', 'Sunset glow', mesh('#1e1b4b', [['10%', '90%', '#f97316', '60%'], ['90%', '80%', '#ec4899'], ['60%', '10%', '#7c3aed']])],
+    ['d-ocean', 'Deep ocean', mesh('#082f49', [['20%', '15%', '#0ea5e9'], ['80%', '60%', '#1e40af', '60%'], ['30%', '90%', '#14b8a6']])],
+    ['d-nebula', 'Nebula', mesh('#0a0a1a', [['25%', '30%', '#db2777', '45%'], ['75%', '20%', '#6d28d9'], ['60%', '85%', '#0891b2']])],
+    ['d-midnight', 'Midnight', mesh('#020617', [['20%', '10%', '#1e3a8a', '60%'], ['90%', '90%', '#312e81', '60%']])],
+    ['d-forest', 'Forest mist', mesh('#052e16', [['10%', '20%', '#047857'], ['90%', '30%', '#65a30d', '50%'], ['50%', '100%', '#0f766e', '60%']])],
+    ['d-ember', 'Ember', mesh('#1c0a00', [['20%', '85%', '#dc2626', '55%'], ['85%', '70%', '#f59e0b', '50%'], ['50%', '0%', '#7c2d12', '60%']])],
+    ['d-graphite', 'Graphite', mesh('#0b0b0c', [['0%', '0%', '#374151', '65%'], ['100%', '100%', '#1f2937', '65%']])],
+    ['d-peach', 'Peach', mesh('#fff7ed', [['10%', '10%', '#fecaca'], ['90%', '20%', '#fde68a'], ['50%', '100%', '#fbcfe8', '60%']])],
+    ['d-pastel', 'Pastel sky', mesh('#ede9fe', [['15%', '20%', '#c4b5fd'], ['85%', '30%', '#a5f3fc'], ['40%', '95%', '#f9a8d4', '60%']])],
+    ['d-waves', 'Waves', svgBg('#0c4a6e', '#082f49', ['#0369a180', '#0284c799', '#0ea5e9aa', '#38bdf8cc'], 'waves')],
+    ['d-dunes', 'Dunes', svgBg('#fbbf24', '#c2410c', ['#f59e0b99', '#ea580caa', '#c2410ccc', '#7c2d12'], 'dunes')]
+  ];
   function photoUrl(id, w) {
     return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&q=70&w=' + w;
   }
   function savedBg() { try { return localStorage.getItem('dashBg') || 'none'; } catch (e) { return 'none'; } }
+  function showLayer(css) {
+    var layer = document.getElementById('bg');
+    layer.style.backgroundImage = css;
+    layer.classList.add('on');
+    document.documentElement.classList.add('has-bg');
+  }
   function applyBg(choice) {
     try { localStorage.setItem('dashBg', choice); } catch (e) {}
-    var layer = document.getElementById('bg');
+    var all = DESIGNS.concat(BACKGROUNDS);
     var pick = choice;
-    if (choice === 'daily') pick = BACKGROUNDS[Math.floor(Date.now() / 864e5) % BACKGROUNDS.length][0];
+    if (choice === 'daily') pick = all[Math.floor(Date.now() / 864e5) % all.length][0];
+    var design = DESIGNS.filter(function (b) { return b[0] === pick; })[0];
+    if (design) return showLayer(design[2]);
     var bg = BACKGROUNDS.filter(function (b) { return b[0] === pick; })[0];
     if (!bg) {
-      layer.classList.remove('on');
+      document.getElementById('bg').classList.remove('on');
       document.documentElement.classList.remove('has-bg');
       return;
     }
     var w = Math.min(2400, Math.round(Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1)));
     var url = photoUrl(bg[2], w);
     var img = new Image();
-    img.onload = function () {
-      layer.style.backgroundImage = 'url("' + url + '")';
-      layer.classList.add('on');
-      document.documentElement.classList.add('has-bg');
-    };
+    img.onload = function () { showLayer('url("' + url + '")'); };
     img.src = url;
   }
   function openBgDialog() {
     var grid = document.getElementById('bg-grid');
     var current = savedBg();
     grid.innerHTML = '';
-    var opts = [['none', 'No photo'], ['daily', 'New one each day']].concat(BACKGROUNDS);
-    opts.forEach(function (b) {
-      var btn = el('button', { type: 'button', class: 'bg-opt' + (b[2] ? '' : ' ' + b[0]) + (b[0] === current ? ' selected' : '') }, [el('span', { text: b[1] })]);
-      if (b[2]) btn.style.backgroundImage = 'url("' + photoUrl(b[2], 300) + '")';
+    function option(key, label, css, extra) {
+      var btn = el('button', { type: 'button', class: 'bg-opt' + (extra ? ' ' + extra : '') + (key === current ? ' selected' : '') }, [el('span', { text: label })]);
+      if (css) btn.style.backgroundImage = css;
       btn.addEventListener('click', function () {
         grid.querySelectorAll('.selected').forEach(function (n) { n.classList.remove('selected'); });
         btn.classList.add('selected');
-        applyBg(b[0]);
+        applyBg(key);
       });
       grid.appendChild(btn);
-    });
+    }
+    option('none', 'None', null, 'none');
+    option('daily', 'New one each day', null, 'daily');
+    grid.appendChild(el('div', { class: 'bg-section', text: 'Designs' }));
+    DESIGNS.forEach(function (b) { option(b[0], b[1], b[2]); });
+    grid.appendChild(el('div', { class: 'bg-section', text: 'Photos' }));
+    BACKGROUNDS.forEach(function (b) { option(b[0], b[1], 'url("' + photoUrl(b[2], 300) + '")'); });
     document.getElementById('bg-dialog').showModal();
   }
   document.getElementById('edit-bg').addEventListener('click', openBgDialog);
