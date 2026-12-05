@@ -479,6 +479,8 @@
 
   function pkgRow(p, showDay) {
     var st = STATUS[p.status] || ['', ''];
+    if (!showDay && p.late) st = ['Running late', 'warn'];
+    else if (!showDay && p.expected === todayYmd() && (p.status === 'shipped' || p.status === 'arriving')) st = ['Arriving today', 'go'];
     var label = p.count > 1 ? p.count + ' ' + p.carrier + ' packages' : p.carrier + ' package';
     var when = showDay ? (p.expected ? dayName(p.expected) : 'No date yet') : null;
     return el('li', { class: 'pkg' }, [
@@ -494,7 +496,31 @@
     ]);
   }
 
+  // Sort packages by this device's date, not the server's, so the lists stay right
+  // across midnight and when a family member's feed was summarised a little earlier.
+  function regroupPackages(d) {
+    var t = todayYmd(), yesterday = ymd(new Date(Date.now() - 864e5));
+    var today = [], upcoming = [];
+    d.today.concat(d.upcoming).forEach(function (p) {
+      p.late = false;
+      if (p.expected) {
+        if (p.expected === t) today.push(p);
+        else if (p.expected > t) upcoming.push(p);
+        else if (p.expected >= yesterday && p.status !== 'delivered') { p.late = true; today.push(p); }
+      } else if (p.status === 'out_for_delivery' || p.status === 'digest' || p.status === 'exception') {
+        today.push(p);
+      } else {
+        upcoming.push(p);
+      }
+    });
+    var rank = { out_for_delivery: 0, exception: 1, digest: 2 };
+    today.sort(function (a, b) { return (rank[a.status] == null ? 3 : rank[a.status]) - (rank[b.status] == null ? 3 : rank[b.status]); });
+    upcoming.sort(function (a, b) { return (a.expected || '9999') < (b.expected || '9999') ? -1 : 1; });
+    d.today = today; d.upcoming = upcoming;
+  }
+
   function renderPackages(d, body) {
+    regroupPackages(d);
     (d.errors || []).forEach(function (e) { body.appendChild(el('p', { class: 'err', text: e })); });
     var total = d.today.length + d.delivered.length;
     if (!total) {
