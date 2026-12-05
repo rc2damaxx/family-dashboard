@@ -595,8 +595,8 @@
     var st = STATUS[p.status] || ['', ''];
     if (!showDay && p.late) st = ['Running late', 'warn'];
     else if (!showDay && p.expected === todayYmd() && (p.status === 'shipped' || p.status === 'arriving')) st = ['Arriving today', 'go'];
-    var name = p.carrier === 'Other' ? '' : p.carrier + ' ';
-    var label = p.count > 1 ? p.count + ' ' + name + 'packages' : (name ? name + 'package' : 'Package');
+    // The carrier chip already names the carrier, so the text just counts packages.
+    var label = p.count > 1 ? p.count + ' packages' : 'Package';
     var when = showDay ? (p.expected ? dayName(p.expected) : 'No date yet') : null;
     return el('li', { class: 'pkg' }, [
       el('span', { class: 'pkg-carrier', text: p.carrier === 'Other' ? 'Store' : p.carrier }),
@@ -613,6 +613,22 @@
 
   // Sort packages by this device's date, not the server's, so the lists stay right
   // across midnight and when a family member's feed was summarised a little earlier.
+  // One line per person, carrier and day: "2 packages for Jay". The line shows the most
+  // urgent status among them and the first delivery window any of them has.
+  function mergeSame(list) {
+    var urgency = { out_for_delivery: 0, exception: 1, digest: 2, arriving: 3, shipped: 4, delivered: 5 };
+    var byKey = {}, out = [];
+    list.forEach(function (p) {
+      var key = [p.who, p.carrier, p.expected || 'none', p.late ? 'late' : ''].join('|');
+      var cur = byKey[key];
+      if (!cur) { cur = byKey[key] = Object.assign({}, p, { count: p.count || 1 }); out.push(cur); return; }
+      cur.count += p.count || 1;
+      if ((urgency[p.status] == null ? 9 : urgency[p.status]) < (urgency[cur.status] == null ? 9 : urgency[cur.status])) cur.status = p.status;
+      if (!cur.window && p.window) cur.window = p.window;
+    });
+    return out;
+  }
+
   function regroupPackages(d) {
     var t = todayYmd(), yesterday = ymd(new Date(Date.now() - 864e5));
     var today = [], upcoming = [];
@@ -631,7 +647,7 @@
     var rank = { out_for_delivery: 0, exception: 1, digest: 2 };
     today.sort(function (a, b) { return (rank[a.status] == null ? 3 : rank[a.status]) - (rank[b.status] == null ? 3 : rank[b.status]); });
     upcoming.sort(function (a, b) { return (a.expected || '9999') < (b.expected || '9999') ? -1 : 1; });
-    d.today = today; d.upcoming = upcoming;
+    d.today = mergeSame(today); d.upcoming = mergeSame(upcoming); d.delivered = mergeSame(d.delivered || []);
   }
 
   function renderPackages(d, body) {
