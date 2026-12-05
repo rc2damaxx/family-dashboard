@@ -10,7 +10,6 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="manifest" href="manifest.json">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -140,7 +139,9 @@
 </style>
 </head>
 <body>
-<div id="setup" hidden><h1>Family Dashboard</h1><p class="muted">This page needs its private link. Open the full link you were sent (the one ending in <code>#key=...</code>).</p></div>
+<div id="setup" hidden><h1>Family Dashboard</h1><p class="muted">This page needs its private link. Paste the full link you were sent (the one ending in <code>#key=...</code>).</p>
+<form id="key-form"><input id="key-input" autocomplete="off" autocapitalize="off" placeholder="Paste link or key" style="font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);margin:8px 0">
+<button class="btn primary" type="submit">Open dashboard</button></form></div>
 <div id="app" hidden>
 
   <div id="bg" aria-hidden="true"></div>
@@ -196,6 +197,15 @@
   var m = /key=([a-f0-9]+)/.exec(location.hash);
   var key = m ? m[1] : null;
   try { if (key) localStorage.setItem('dashKey', key); else key = localStorage.getItem('dashKey'); } catch (e) {}
+  document.getElementById('key-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = document.getElementById('key-input').value.trim();
+    var k = (/key=([a-f0-9]+)/.exec(v) || /^([a-f0-9]{16,})$/.exec(v) || [])[1];
+    if (!k) { alert('That doesn't look like the dashboard link.'); return; }
+    try { localStorage.setItem('dashKey', k); } catch (e) {}
+    location.replace(location.pathname + '#key=' + k);
+    location.reload();
+  });
   if (!key) { document.getElementById('setup').hidden = false; return; }
 
   function api(params) {
