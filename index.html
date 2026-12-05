@@ -481,10 +481,11 @@
     var st = STATUS[p.status] || ['', ''];
     if (!showDay && p.late) st = ['Running late', 'warn'];
     else if (!showDay && p.expected === todayYmd() && (p.status === 'shipped' || p.status === 'arriving')) st = ['Arriving today', 'go'];
-    var label = p.count > 1 ? p.count + ' ' + p.carrier + ' packages' : p.carrier + ' package';
+    var name = p.carrier === 'Other' ? '' : p.carrier + ' ';
+    var label = p.count > 1 ? p.count + ' ' + name + 'packages' : (name ? name + 'package' : 'Package');
     var when = showDay ? (p.expected ? dayName(p.expected) : 'No date yet') : null;
     return el('li', { class: 'pkg' }, [
-      el('span', { class: 'pkg-carrier', text: p.carrier }),
+      el('span', { class: 'pkg-carrier', text: p.carrier === 'Other' ? 'Store' : p.carrier }),
       el('div', { class: 'pkg-body' }, [
         el('div', { class: 'pkg-title', text: label + ' for ' + p.who }),
         el('div', { class: 'pkg-sub' }, [
