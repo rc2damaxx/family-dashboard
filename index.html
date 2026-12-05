@@ -153,6 +153,56 @@
   .actions > * { flex: none; }
   .form-error { color: var(--bad); margin: 0; font-size: 14px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 15px; }
+
+  /* Kids' money page */
+  .side-btn { font-family: inherit; cursor: pointer; }
+  .side-btn .side-ico.money-ico { color: inherit; }
+  #money-page { position: fixed; inset: 0; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); }
+  #money-page[hidden] { display: none; }
+  html.has-bg #money-page { background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html.has-bg .mp-title { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  html.has-bg #money-page .card { background: color-mix(in srgb, var(--card) 85%, transparent); }
+  .mp-wrap { max-width: 720px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
+  @media (min-width: 700px) { .mp-wrap { padding-right: 96px; } }
+  @media (max-width: 699px) { .mp-wrap { padding-bottom: 96px; } }
+  .mp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .mp-title { margin: 0 0 14px; }
+  .mp-back { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 17px; font-weight: 600; padding: 10px 18px 10px 14px; cursor: pointer;
+    border-radius: 999px; border: 1px solid var(--line); color: var(--text); background: color-mix(in srgb, var(--card) 85%, transparent); }
+  .mp-timer { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); padding: 6px 12px 6px 6px;
+    border-radius: 999px; background: color-mix(in srgb, var(--card) 85%, transparent); border: 1px solid var(--line); }
+  .mp-ring { width: 28px; height: 28px; transform: rotate(-90deg); }
+  .mp-ring circle { fill: none; stroke-width: 4; }
+  .mp-ring .bgc { stroke: var(--line); }
+  .mp-ring .fg { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 81.7; transition: stroke-dashoffset 1s linear; }
+  .mp-kids { display: grid; gap: 14px; }
+  @media (min-width: 700px) { .mp-kids { grid-template-columns: repeat(3, 1fr); } }
+  .kid-head { display: flex; align-items: center; gap: 10px; }
+  .kid-av { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 19px; font-weight: 700; color: #fff; }
+  .kid-name { font-size: 19px; font-weight: 700; }
+  .kid-bal { font-size: 40px; font-weight: 700; line-height: 1; margin: 14px 0 12px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kid-bal small { font-size: 22px; vertical-align: top; position: relative; top: 4px; margin-right: 1px; color: var(--muted); font-weight: 600; }
+  .kid-bal.neg { color: var(--bad); }
+  .tx { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .tx li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .tx li:last-child { border-bottom: 0; }
+  .tx .what { min-width: 0; overflow-wrap: anywhere; }
+  .tx .d { display: block; color: var(--muted); font-size: 12px; }
+  .tx li.undone .what, .tx li.undone .amt { text-decoration: line-through; opacity: .55; }
+  .tx button { all: unset; cursor: pointer; display: contents; }
+  .plus { color: var(--ok); font-weight: 600; white-space: nowrap; }
+  .minus { color: var(--bad); font-weight: 600; white-space: nowrap; }
+  .mp-foot { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .mp-foot p { margin: 0; font-size: 15px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; }
+  .seg.two { grid-template-columns: 1fr 1fr; }
+  .seg button { font: inherit; font-weight: 600; border: 0; padding: 9px 6px; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+  .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .quick button { font: inherit; font-weight: 600; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 9px; cursor: pointer; }
+  .quick button::before { content: "$"; }
+  #md-auth { display: grid; gap: 12px; }
+  #money-dialog [hidden] { display: none; }
 </style>
 
 <style>
@@ -180,10 +230,57 @@
 
   <!-- Runs the "TV Off" Shortcut on this iPad/iPhone (see README: Apple TV button). -->
   <nav class="side-btns">
+    <button class="side-btn" id="money-btn" type="button" aria-label="Kids' money">
+      <span class="side-ico money-ico">&#x1F4B0;</span><span>Money</span>
+    </button>
     <a class="side-btn" href="shortcuts://run-shortcut?name=TV%20Off" aria-label="Turn off Apple TV">
       <span class="side-ico">&#x23FB;</span><span>TV off</span>
     </a>
   </nav>
+
+  <!-- Kids' money page (Money button). Goes back home after 60 seconds of no touches. -->
+  <section id="money-page" hidden>
+    <div class="mp-wrap">
+      <header class="mp-top">
+        <button class="mp-back" id="mp-back" type="button">&#x2190; Home</button>
+        <div class="mp-timer" aria-live="off">
+          <svg class="mp-ring" viewBox="0 0 32 32"><circle class="bgc" cx="16" cy="16" r="13"/><circle class="fg" id="mp-ring" cx="16" cy="16" r="13"/></svg>
+          <span>Home in <b id="mp-secs">60</b>s</span>
+        </div>
+      </header>
+      <h1 class="mp-title">Kids' money</h1>
+      <div id="mp-kids" class="mp-kids"></div>
+      <div class="card mp-foot">
+        <p class="muted"><span id="mp-next"></span><br><span style="font-size:13px">Parents: tap a change to undo it.</span></p>
+        <button class="btn primary" id="mp-parent" type="button">Parents: add or subtract</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="money-dialog">
+    <form id="money-form" method="dialog" autocomplete="off">
+      <h2 id="md-title">Add or subtract money</h2>
+      <div class="seg" id="md-kids"></div>
+      <div class="seg two" id="md-sign">
+        <button type="button" data-sign="1" class="on">+ Add</button>
+        <button type="button" data-sign="-1">&minus; Subtract</button>
+      </div>
+      <label>Amount<input name="amount" inputmode="decimal" placeholder="$0.00" required></label>
+      <div class="quick" id="md-quick"><button type="button">1</button><button type="button">5</button><button type="button">10</button><button type="button">20</button></div>
+      <label>What for?<input name="note" maxlength="60" placeholder="Raked leaves"></label>
+      <div id="md-auth">
+        <div class="seg two" id="md-who"></div>
+        <label>Parent PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>
+        <label class="check"><input name="remember" type="checkbox"> This is my phone: don't ask for the PIN here again</label>
+      </div>
+      <p id="md-device" class="muted" hidden></p>
+      <p class="form-error" hidden></p>
+      <div class="row actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="event-dialog">
     <form id="event-form" method="dialog">
@@ -246,7 +343,10 @@
   // Stand-in for Apps Script's google.script.run so Client.html works unchanged.
   var CALLS = {
     getWidget: function (k, id, force) { return api({ api: 'widget', id: id, force: force ? '1' : '0' }); },
-    addCalendarEvent: function (k, ev) { return api({ api: 'addEvent', data: JSON.stringify(ev) }); }
+    addCalendarEvent: function (k, ev) { return api({ api: 'addEvent', data: JSON.stringify(ev) }); },
+    getMoney: function (k, dev) { return api({ api: 'money', device: dev || '' }); },
+    changeMoney: function (k, req) { return api({ api: 'moneyChange', data: JSON.stringify(req) }); },
+    forgetMoneyDevice: function (k, dev) { return api({ api: 'moneyForget', device: dev || '' }); }
   };
   function runner(ok, fail) {
     var r = {
@@ -944,6 +1044,163 @@
   }
   document.getElementById('edit-bg').addEventListener('click', openBgDialog);
   applyBg(savedBg());
+
+  // ---------- Kids' money (Money button) ----------
+  // Balances live on the server so every device shows the same numbers.
+  // Only parents can change them: the PIN is checked on the server.
+  (function () {
+    var page = document.getElementById('money-page');
+    var dialog = document.getElementById('money-dialog');
+    var form = document.getElementById('money-form');
+    var errEl = form.querySelector('.form-error');
+    var COLORS = ['#f59e0b', '#3b82f6', '#ec4899', '#10b981', '#8b5cf6'];
+    var IDLE = 60, left = IDLE, timer = null, money = null, kidPick = null, sign = 1, whoPick = null, undoId = null;
+    function device() { try { return localStorage.getItem('moneyDevice') || ''; } catch (e) { return ''; } }
+    function setDevice(t) { try { if (t) localStorage.setItem('moneyDevice', t); else localStorage.removeItem('moneyDevice'); } catch (e) {} }
+    function usd(c) { var a = Math.abs(c) / 100; return (c < 0 ? '−' : '') + '$' + a.toFixed(2); }
+    function ago(iso) {
+      var d = new Date(iso), t = todayYmd(), y = ymd(new Date(Date.now() - 864e5)), s = ymd(d);
+      if (s === t) return 'Today';
+      if (s === y) return 'Yesterday';
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    // Idle timer: back to the dashboard after 60 seconds without a touch.
+    function tick() {
+      document.getElementById('mp-secs').textContent = left;
+      document.getElementById('mp-ring').style.strokeDashoffset = 81.7 * (1 - left / IDLE);
+      if (left <= 0) return closePage();
+      left--;
+    }
+    function poke() { left = IDLE; }
+    ['touchstart', 'pointerdown', 'keydown', 'scroll', 'input'].forEach(function (ev) {
+      page.addEventListener(ev, poke, { passive: true });
+      dialog.addEventListener(ev, poke, { passive: true });
+    });
+    function openPage() {
+      page.hidden = false; page.scrollTop = 0; left = IDLE; tick();
+      clearInterval(timer); timer = setInterval(tick, 1000);
+      if (money) render(); else document.getElementById('mp-kids').innerHTML = '<div class="card"><div class="skeleton"></div></div>';
+      call('getMoney', device()).then(function (m) { money = m; render(); })
+        .catch(function (err) { if (!money) document.getElementById('mp-kids').innerHTML = ''; toast('Could not load balances: ' + err.message); });
+    }
+    function closePage() {
+      clearInterval(timer); timer = null;
+      if (dialog.open) dialog.close();
+      page.hidden = true;
+    }
+    document.getElementById('money-btn').addEventListener('click', openPage);
+    document.getElementById('mp-back').addEventListener('click', closePage);
+
+    function render() {
+      var box = document.getElementById('mp-kids');
+      box.innerHTML = '';
+      money.kids.forEach(function (k, i) {
+        var list = el('ul', { class: 'tx' });
+        var mine = money.tx.filter(function (t) { return t.kid === k.id; }).slice(0, 4);
+        if (!mine.length) list.appendChild(el('li', {}, [el('span', { class: 'muted', text: 'No changes yet' })]));
+        mine.forEach(function (t) {
+          var b = el('button', { type: 'button' }, [
+            el('span', { class: 'what' }, [t.note, el('span', { class: 'd', text: ago(t.at) + (t.who && t.who !== 'Parent' ? ' · ' + t.who : '') })]),
+            el('span', { class: 'amt ' + (t.cents < 0 ? 'minus' : 'plus'), text: (t.cents > 0 ? '+' : '') + usd(t.cents) })
+          ]);
+          if (!t.undone && !t.reverses) b.addEventListener('click', function () { openDialog(t); });
+          list.appendChild(el('li', { class: t.undone ? 'undone' : '' }, [b]));
+        });
+        var bal = el('div', { class: 'kid-bal' + (k.cents < 0 ? ' neg' : '') });
+        bal.innerHTML = '<small>' + (k.cents < 0 ? '−$' : '$') + '</small>' + (Math.abs(k.cents) / 100).toFixed(2);
+        box.appendChild(el('article', { class: 'card' }, [
+          el('div', { class: 'kid-head' }, [
+            el('div', { class: 'kid-av', style: 'background:' + COLORS[i % COLORS.length], text: k.name.charAt(0) }),
+            el('div', { class: 'kid-name', text: k.name })
+          ]),
+          bal, list
+        ]));
+      });
+      var next = document.getElementById('mp-next');
+      next.textContent = money.allowanceCents
+        ? 'Next allowance: ' + usd(money.allowanceCents) + ' each on ' +
+          new Date(money.nextAllowance + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+        : '';
+    }
+
+    // Parent dialog: add, subtract, or undo (tap a change in a kid's list).
+    function segment(box, items, pick, onPick) {
+      box.innerHTML = '';
+      items.forEach(function (it) {
+        var b = el('button', { type: 'button', class: it.value === pick ? 'on' : '', text: it.label });
+        b.addEventListener('click', function () {
+          Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('on'); });
+          b.classList.add('on'); onPick(it.value);
+        });
+        box.appendChild(b);
+      });
+    }
+    function openDialog(undo) {
+      if (!money) return;
+      undoId = undo ? undo.id : null;
+      errEl.hidden = true; form.reset();
+      var parentDevice = money.parentDevice;
+      var title = document.getElementById('md-title');
+      ['md-kids', 'md-sign', 'md-quick'].forEach(function (id) { document.getElementById(id).hidden = !!undo; });
+      form.amount.parentNode.hidden = form.note.parentNode.hidden = !!undo;
+      form.amount.required = !undo;
+      if (undo) {
+        var kid = money.kids.filter(function (k) { return k.id === undo.kid; })[0];
+        title.textContent = 'Undo "' + undo.note + '" (' + (undo.cents > 0 ? '+' : '') + usd(undo.cents) + ') for ' + (kid ? kid.name : '') + '?';
+      } else {
+        title.textContent = 'Add or subtract money';
+        kidPick = kidPick || money.kids[0].id;
+        segment(document.getElementById('md-kids'), money.kids.map(function (k) { return { value: k.id, label: k.name }; }), kidPick, function (v) { kidPick = v; });
+        document.getElementById('md-kids').style.gridTemplateColumns = 'repeat(' + money.kids.length + ', 1fr)';
+        sign = 1;
+        segment(document.getElementById('md-sign'), [{ value: 1, label: '+ Add' }, { value: -1, label: '− Subtract' }], 1, function (v) { sign = v; });
+      }
+      document.getElementById('md-auth').hidden = !!parentDevice;
+      var dev = document.getElementById('md-device');
+      dev.hidden = !parentDevice;
+      if (parentDevice) {
+        dev.innerHTML = '';
+        var forget = el('a', { href: '#', text: 'Forget this phone' });
+        forget.addEventListener('click', function (e) {
+          e.preventDefault();
+          call('forgetMoneyDevice', device()).then(function () { setDevice(''); money.parentDevice = null; dialog.close(); toast('This phone will ask for the PIN again.'); });
+        });
+        dev.appendChild(document.createTextNode('Saving as ' + parentDevice + ' (this phone is remembered). '));
+        dev.appendChild(forget);
+      } else {
+        whoPick = whoPick || money.parents[0];
+        segment(document.getElementById('md-who'), money.parents.map(function (p) { return { value: p, label: p }; }), whoPick, function (v) { whoPick = v; });
+      }
+      form.querySelector('[type=submit]').textContent = undo ? 'Undo it' : 'Save';
+      dialog.showModal();
+    }
+    document.getElementById('mp-parent').addEventListener('click', function () { openDialog(null); });
+    dialog.querySelector('[data-close]').addEventListener('click', function () { dialog.close(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#md-quick button'), function (b) {
+      b.addEventListener('click', function () { form.amount.value = b.textContent; });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var req = { device: device(), who: whoPick, pin: form.pin.value, remember: form.remember.checked };
+      if (undoId) req.undo = undoId;
+      else {
+        var amt = parseFloat(String(form.amount.value).replace(/[^0-9.]/g, ''));
+        if (!(amt > 0)) { errEl.textContent = 'Enter an amount.'; errEl.hidden = false; return; }
+        req.kid = kidPick; req.cents = Math.round(amt * 100) * sign; req.note = form.note.value;
+      }
+      if (!money.parentDevice && !req.pin) { errEl.textContent = 'Enter the parent PIN.'; errEl.hidden = false; return; }
+      var btn = form.querySelector('[type=submit]');
+      btn.disabled = true; btn.textContent = 'Saving…'; errEl.hidden = true;
+      call('changeMoney', req).then(function (m) {
+        if (m.deviceToken) { setDevice(m.deviceToken); m.parentDevice = whoPick; }
+        money = m; render(); dialog.close(); toast('Saved');
+      }).catch(function (err) {
+        errEl.textContent = err.message.replace(/^Error:\s*/, ''); errEl.hidden = false;
+        form.pin.value = '';
+      }).then(function () { btn.disabled = false; btn.textContent = undoId ? 'Undo it' : 'Save'; });
+    });
+  })();
 
   document.getElementById('title').textContent = D.title;
   document.getElementById('today').textContent =
