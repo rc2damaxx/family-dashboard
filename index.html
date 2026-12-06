@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="7a2db17113ea">
+  <meta name="dash-build" content="e4cc38219aff">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -81,7 +81,7 @@
   #bg .wx-snow .f { top: -256px; background-size: 256px 256px; animation-name: wx-fall256; animation-duration: 11s; }
   #bg .wx-snow .n { top: -512px; background-size: 512px 512px; animation-name: wx-fall512; animation-duration: 9s; }
   #bg .wx-snow .wx-fall { animation: wx-sway 5s ease-in-out infinite alternate; }
-  #bg .wx-flash { background: radial-gradient(ellipse at 50% 10%, #fff 0, rgba(225,232,255,.85) 40%, rgba(200,210,255,.5) 100%); mix-blend-mode: screen; transition: none; }
+  #bg .wx-flash { background: radial-gradient(ellipse at 50% 10%, #fff 0, rgba(225,232,255,.85) 40%, rgba(200,210,255,.5) 100%); transition: none; } /* no blend mode: cheaper on older iPads */
   #bg .wx-flash.go { animation: wx-flash 1.4s ease-out; }
   @keyframes wx-drift { to { transform: translate3d(-50%, 0, 0); } }
   @keyframes wx-fall256 { to { transform: translate3d(0, 256px, 0); } }
@@ -510,7 +510,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== '7a2db17113ea') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== 'e4cc38219aff') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -1263,11 +1263,12 @@
     return k;
   }
   // Repeating tiles of rain streaks or snowflakes, drawn once as SVG. Same seed, same pattern.
-  function fallTile(size, count, snow, near, seed) {
+  function fallTile(size, count, snow, near, seed, boost) {
+    boost = boost || 0;
     var r = seed, out = [];
     function rnd() { r = (r * 16807) % 2147483647; return r / 2147483647; }
     for (var i = 0; i < count; i++) {
-      var x = (rnd() * size).toFixed(1), y = rnd() * size, a = (near ? .35 : .22) + rnd() * .3;
+      var x = (rnd() * size).toFixed(1), y = rnd() * size, a = Math.min(.95, (near ? .35 : .22) + rnd() * .3 + boost);
       if (snow) {
         var rad = (near ? 2.2 : 1.4) + rnd() * (near ? 2 : 1.3);
         [y, y - size, y + size].forEach(function (yy) {
@@ -1276,7 +1277,7 @@
       } else {
         var len = (near ? 34 : 16) + rnd() * (near ? 30 : 14);
         [y, y - size].forEach(function (yy) {
-          out.push('<line x1="' + x + '" y1="' + yy.toFixed(1) + '" x2="' + x + '" y2="' + (yy + len).toFixed(1) + '" stroke="#dfe8f5" stroke-opacity="' + a.toFixed(2) + '" stroke-width="' + (near ? 1.6 : 1) + '" stroke-linecap="round"/>');
+          out.push('<line x1="' + x + '" y1="' + yy.toFixed(1) + '" x2="' + x + '" y2="' + (yy + len).toFixed(1) + '" stroke="#dfe8f5" stroke-opacity="' + a.toFixed(2) + '" stroke-width="' + ((near ? 1.6 : 1) + boost * 2) + '" stroke-linecap="round"/>');
         });
       }
     }
@@ -1310,8 +1311,11 @@
       if (tiles[kind] === key) return;
       tiles[kind] = key;
       var snow = kind === 'snow', box = q('.wx-' + kind);
-      box.querySelector('.f').style.backgroundImage = amount ? fallTile(256, Math.round((snow ? 36 : 34) * amount), snow, false, 11) : 'none';
-      box.querySelector('.n').style.backgroundImage = amount > 1 ? fallTile(512, Math.round((snow ? 10 : 12) * (amount - 1)), snow, true, 29) : 'none';
+      // Heavy rain/snow (3) draws no more drops than moderate (2): more drops made the wall iPad lag.
+      // It looks heavier through bolder, brighter streaks instead.
+      var boost = amount > 2 ? .15 : 0, n = Math.min(amount, 2);
+      box.querySelector('.f').style.backgroundImage = amount ? fallTile(256, Math.round((snow ? 36 : 34) * n), snow, false, 11, boost) : 'none';
+      box.querySelector('.n').style.backgroundImage = amount > 1 ? fallTile(512, Math.round((snow ? 10 : 12) * (n - 1)), snow, true, 29, boost) : 'none';
       box.querySelector('.n').style.display = amount > 1 ? '' : 'none';
     }
     // Thunderstorms: a lightning flash every 6 to 20 seconds while the scene is up.
