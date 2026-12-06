@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="69d813e2ee9b">
+  <meta name="dash-build" content="7a2db17113ea">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -264,7 +264,10 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 15px; }
 
   /* Kids' money page */
-  .side-btn { font-family: inherit; cursor: pointer; }
+  /* iPad/iPhone Safari gives buttons side padding that pushed the label off center; reset it and stack icon + label in the middle. */
+  .side-btn { font-family: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; box-sizing: border-box; padding: 0; margin: 0;
+    grid-template-columns: 100%; align-content: center; justify-items: center; gap: 4px; text-align: center; line-height: 1.1; }
+  .side-btn > span:last-child { white-space: nowrap; }
   .side-btn .side-ico.money-ico { color: inherit; }
   #money-page { position: fixed; inset: 0; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); }
   #money-page[hidden] { display: none; }
@@ -507,7 +510,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== '69d813e2ee9b') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== '7a2db17113ea') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
