@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="3b164220559d">
+  <meta name="dash-build" content="d1e6b2ee07c4">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -104,7 +104,7 @@
   .bg-section { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 6px; }
   .bg-credit { font-size: 12px; margin: 0; }
 
-  /* Side buttons (Money) */
+  /* Side buttons (Calendar, Money) */
   .side-btns { position: fixed; right: max(10px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 5; }
   .side-btn { display: grid; place-items: center; gap: 2px; width: 64px; height: 64px; border-radius: 18px; text-decoration: none;
     color: var(--text); background: color-mix(in srgb, var(--card) 85%, transparent); border: 1px solid var(--line);
@@ -165,6 +165,73 @@
   .ev-dot { flex: none; width: 8px; height: 8px; border-radius: 4px; transform: translateY(-1px); }
   .ev-title { min-width: 0; }
   .ev-where { font-size: 13px; color: var(--muted); }
+  .ev-dot { width: 10px; height: 10px; border-radius: 5px; }
+  .ev.past { opacity: .5; }
+  .cal-more { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px;
+    padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+  .cal-more:active { transform: scale(.98); }
+  .cal-pips { display: flex; flex-wrap: wrap; gap: 3px; width: 36px; flex: none; }
+  .cal-pips .ev-dot { width: 9px; height: 9px; transform: none; }
+  .cal-more-text { flex: 1; min-width: 0; display: grid; font-size: 15px; }
+  .cal-more-text .muted { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-more-go { font-size: 26px; line-height: 1; color: var(--accent); }
+
+  /* Calendar page (month grid and day list); shares the money page's frame */
+  .cal-ico { display: grid; grid-template-rows: 9px 1fr; width: 28px; height: 28px; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .cal-ico i { background: #e5483b; color: #fff; font-style: normal; font-size: 7px; font-weight: 800; line-height: 9px; text-align: center; letter-spacing: .04em; }
+  .cal-ico b { color: #1d2330; font-size: 15px; line-height: 19px; text-align: center; }
+  #cal-page { position: fixed; inset: 0; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); }
+  #cal-page[hidden] { display: none; }
+  html.has-bg #cal-page { background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html.has-bg #cal-page .card { background: color-mix(in srgb, var(--card) 88%, transparent); }
+  html.has-bg .cp-nav { color: #fff; }
+  .mp-wrap.cp-wrap { max-width: 1200px; }
+  .cp-head { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .cp-head .cp-title { margin: 0; font-size: 26px; min-width: 0; }
+  .cp-nav { all: unset; cursor: pointer; font-size: 34px; line-height: 1; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--text); }
+  .cp-nav:active { background: var(--line); }
+  .cp-spacer { flex: 1; }
+  .cp-head .btn { margin-left: 4px; }
+  html.has-bg .cp-head .btn.ghost { background: color-mix(in srgb, var(--card) 85%, transparent); }
+  .cp-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0; overflow: hidden; }
+  .cp-grid.loading .cp-day { opacity: .6; }
+  .cp-wk { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 8px 8px 6px; border-bottom: 1px solid var(--line); }
+  .cp-day { all: unset; box-sizing: border-box; cursor: pointer; min-height: 104px; padding: 5px 5px 6px; display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .cp-day:nth-child(7n) { border-right: 0; }
+  .cp-day:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .cp-day.other { background: color-mix(in srgb, var(--bg) 55%, transparent); }
+  .cp-day.other .cp-num { opacity: .45; }
+  .cp-num { font-size: 14px; font-weight: 600; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; }
+  .cp-day.today .cp-num { background: var(--accent); color: #fff; }
+  .cp-day.past .cp-chips { opacity: .6; }
+  .cp-chips { display: grid; gap: 3px; min-width: 0; }
+  .cp-chip { font-size: 12px; line-height: 1.25; font-weight: 600; padding: 2px 6px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cp-chip i { font-style: normal; font-weight: 500; opacity: .85; }
+  .cp-more { font-size: 12px; color: var(--muted); padding-left: 4px; font-weight: 600; }
+  .cp-dots { display: none; flex-wrap: wrap; gap: 3px; padding-left: 4px; }
+  .cp-dots .ev-dot { width: 8px; height: 8px; transform: none; }
+  @media (max-width: 699px) {
+    .cp-day { min-height: 58px; align-items: center; }
+    .cp-chips { display: none; }
+    .cp-dots { display: flex; justify-content: center; padding: 0; }
+    .cp-wk { text-align: center; padding: 8px 0 6px; font-size: 11px; }
+    .cp-head { gap: 2px; }
+    .cp-head .cp-title { font-size: 21px; white-space: nowrap; }
+    .cp-spacer { flex-basis: 100%; height: 4px; }
+    .cp-head .btn:first-of-type { margin-left: 0; }
+    .side-btns { grid-auto-flow: column; }
+    .side-btn { width: 60px; }
+  }
+  .cp-daylist { max-width: 760px; }
+  .cp-ev { border-left: 6px solid var(--c); padding: 8px 0 8px 14px; margin: 10px 0; }
+  .cp-ev:first-child { margin-top: 0; }
+  .cp-ev:last-child { margin-bottom: 0; }
+  .cp-ev.past { opacity: .55; }
+  .cp-ev-time { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .cp-ev-title { font-size: 21px; font-weight: 700; margin: 2px 0; }
+  .cp-ev-sub { font-size: 15px; color: var(--muted); }
+  .cp-ev-sub.notes { white-space: pre-line; margin-top: 4px; font-size: 14px; }
   .btn { border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
   .btn.primary { background: var(--accent); color: #fff; }
   .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
@@ -264,6 +331,9 @@
   <main id="widgets"></main>
 
   <nav class="side-btns">
+    <button class="side-btn" id="cal-btn" type="button" aria-label="Calendar">
+      <span class="cal-ico" aria-hidden="true"><i id="cal-ico-mon"></i><b id="cal-ico-day"></b></span><span>Calendar</span>
+    </button>
     <button class="side-btn" id="money-btn" type="button" aria-label="Kids' money">
       <span class="side-ico money-ico">&#x1F4B0;</span><span>Money</span>
     </button>
@@ -285,6 +355,30 @@
         <p class="muted"><span id="mp-next"></span><br><span style="font-size:13px">Parents: tap a change to undo it.</span></p>
         <button class="btn primary" id="mp-parent" type="button">Parents: add or subtract</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Calendar page (Calendar button or the "coming up" line). Month grid, tap a day for
+       that day's list. Goes back home after 60 seconds of no touches, like Money. -->
+  <section id="cal-page" hidden>
+    <div class="mp-wrap cp-wrap">
+      <header class="mp-top">
+        <button class="mp-back" id="cp-back" type="button">&#x2190; Home</button>
+        <div class="mp-timer" aria-live="off">
+          <svg class="mp-ring" viewBox="0 0 32 32"><circle class="bgc" cx="16" cy="16" r="13"/><circle class="fg" id="cp-ring" cx="16" cy="16" r="13"/></svg>
+          <span>Home in <b id="cp-secs">60</b>s</span>
+        </div>
+      </header>
+      <div class="cp-head">
+        <button class="cp-nav" id="cp-prev" type="button" aria-label="Previous">&#x2039;</button>
+        <h1 class="mp-title cp-title" id="cp-title"></h1>
+        <button class="cp-nav" id="cp-next" type="button" aria-label="Next">&#x203A;</button>
+        <span class="cp-spacer"></span>
+        <button class="btn ghost small" id="cp-up" type="button" hidden>Month</button>
+        <button class="btn ghost small" id="cp-today" type="button">Today</button>
+        <button class="btn primary small" id="cp-add" type="button">+ Add</button>
+      </div>
+      <div id="cp-body"></div>
     </div>
   </section>
 
@@ -374,6 +468,7 @@
   // Stand-in for Apps Script's google.script.run so Client.html works unchanged.
   var CALLS = {
     getWidget: function (k, id, force) { return api({ api: 'widget', id: id, force: force ? '1' : '0' }); },
+    loadCalendarRange: function (k, from, to) { return api({ api: 'calendarRange', from: from, to: to }); },
     addCalendarEvent: function (k, ev) { return api({ api: 'addEvent', data: JSON.stringify(ev) }); },
     getMoney: function (k, dev) { return api({ api: 'money', device: dev || '' }); },
     changeMoney: function (k, req) { return api({ api: 'moneyChange', data: JSON.stringify(req) }); },
@@ -405,7 +500,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== '3b164220559d') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== 'd1e6b2ee07c4') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -473,7 +568,7 @@
     fact: { title: 'Fact of the day', render: renderFact, local: true },
     weather: { title: 'Weather', render: renderWeather },
     packages: { title: 'Packages', render: renderPackages },
-    calendar: { title: 'Calendar', render: renderCalendar, action: { label: '+ Add', onClick: openEventDialog } }
+    calendar: { title: 'Today\'s calendar', render: renderCalendar }
   };
 
   var WX = {
@@ -842,30 +937,63 @@
     }
   }
 
+  // Event times for chips: "3:30p", "9a".
+  function shortTime(iso) {
+    var d = new Date(iso), h = d.getHours(), m = d.getMinutes();
+    return (h % 12 || 12) + (m ? ':' + ('0' + m).slice(-2) : '') + (h < 12 ? 'a' : 'p');
+  }
+  function evTime(ev, onDay) {
+    if (ev.allDay) return 'All day';
+    if (onDay && ev.day < onDay) return 'Until ' + timeOf(ev.end);
+    return timeOf(ev.start);
+  }
+  // Does the event cover this yyyy-MM-dd day? (Multi-day events cover each day.)
+  function onDay(ev, day) { return ev.day <= day && (ev.lastDay || ev.day) >= day; }
+  // Dark or light text, whichever reads better on the event's color.
+  function inkOn(hex) {
+    var x = parseInt(String(hex || '#888').slice(1), 16);
+    var l = (0.299 * (x >> 16 & 255) + 0.587 * (x >> 8 & 255) + 0.114 * (x & 255)) / 255;
+    return l > 0.62 ? '#1d2330' : '#fff';
+  }
+
+  function evRow(ev, day) {
+    var past = !ev.allDay && new Date(ev.end) < new Date() && day === todayYmd();
+    return el('div', { class: 'ev' + (past ? ' past' : '') }, [
+      el('span', { class: 'ev-time', text: evTime(ev, day) }),
+      el('span', { class: 'ev-dot', style: 'background:' + ev.color }),
+      el('div', { class: 'ev-title' }, [
+        ev.title,
+        ev.location ? el('div', { class: 'ev-where', text: ev.location }) : null
+      ])
+    ]);
+  }
+
+  // Home card: only today's events, then one tappable line about what's coming up
+  // that opens the calendar page.
   function renderCalendar(d, body) {
     (d.errors || []).forEach(function (e) { body.appendChild(el('p', { class: 'err', text: e })); });
-    var byDay = {};
-    d.events.forEach(function (ev) {
-      var key = ev.day || ymd(new Date(ev.start));
-      (byDay[key] = byDay[key] || []).push(ev);
-    });
     var t = todayYmd();
-    if (!byDay[t]) byDay[t] = [];
-    Object.keys(byDay).sort().forEach(function (day) {
-      var block = el('div', { class: 'day' }, [el('div', { class: 'day-label' + (day === t ? ' is-today' : ''), text: dayName(day) })]);
-      if (!byDay[day].length) block.appendChild(el('p', { class: 'empty', text: 'Nothing scheduled.' }));
-      byDay[day].forEach(function (ev) {
-        block.appendChild(el('div', { class: 'ev' }, [
-          el('span', { class: 'ev-time', text: ev.allDay ? 'All day' : timeOf(ev.start) }),
-          el('span', { class: 'ev-dot', style: 'background:' + ev.color }),
-          el('div', { class: 'ev-title' }, [
-            ev.title,
-            ev.location ? el('div', { class: 'ev-where', text: ev.location }) : null
-          ])
-        ]));
-      });
-      body.appendChild(block);
-    });
+    var today = d.events.filter(function (ev) { return onDay(ev, t); });
+    var later = d.events.filter(function (ev) { return ev.day > t; });
+    if (!today.length) body.appendChild(el('p', { class: 'empty', text: 'Nothing scheduled today.' }));
+    today.forEach(function (ev) { body.appendChild(evRow(ev, t)); });
+
+    var line = el('button', { class: 'cal-more', type: 'button' });
+    if (later.length) {
+      var next = later[0];
+      var pips = el('span', { class: 'cal-pips' });
+      later.slice(0, 8).forEach(function (ev) { pips.appendChild(el('span', { class: 'ev-dot', style: 'background:' + ev.color })); });
+      line.appendChild(pips);
+      line.appendChild(el('span', { class: 'cal-more-text' }, [
+        el('b', { text: later.length + (later.length === 1 ? ' event' : ' events') + ' coming up this week' }),
+        el('span', { class: 'muted', text: 'Next: ' + next.title + ', ' + dayName(next.day) + (next.allDay ? '' : ' at ' + timeOf(next.start)) })
+      ]));
+    } else {
+      line.appendChild(el('span', { class: 'cal-more-text' }, [el('b', { text: 'Nothing else this week' }), el('span', { class: 'muted', text: 'See the whole month' })]));
+    }
+    line.appendChild(el('span', { class: 'cal-more-go', text: '\u203A' }));
+    line.addEventListener('click', function () { if (window.DASH_OPEN_CAL) window.DASH_OPEN_CAL(); });
+    body.appendChild(line);
   }
 
   // ---------- Add event ----------
@@ -878,9 +1006,9 @@
   });
   dialog.querySelector('[data-close]').addEventListener('click', function () { dialog.close(); });
 
-  function openEventDialog() {
+  function openEventDialog(day) {
     form.reset();
-    form.date.value = todayYmd();
+    form.date.value = typeof day === 'string' ? day : todayYmd();
     form.querySelector('.times').hidden = false;
     form.querySelector('.form-error').hidden = true;
     dialog.showModal();
@@ -903,6 +1031,7 @@
       dialog.close();
       toast('Event added');
       load('calendar', true);
+      if (window.DASH_CAL_CHANGED) window.DASH_CAL_CHANGED();
     }).catch(function (err) {
       var p = form.querySelector('.form-error');
       p.textContent = err.message || String(err); p.hidden = false;
@@ -1478,6 +1607,172 @@
         form.pin.value = '';
       }).then(function () { btn.disabled = false; btn.textContent = undoId ? 'Undo it' : 'Save'; });
     });
+  })();
+
+  // ---------- Calendar page (Calendar button / "coming up" line) ----------
+  // Month grid with each event in its Google Calendar color; tap a day to see that
+  // day's list. Goes back to the dashboard after 60 seconds without a touch.
+  (function () {
+    var page = document.getElementById('cal-page');
+    var bodyEl = document.getElementById('cp-body');
+    var IDLE = 60, left = IDLE, timer = null;
+    var view = 'month', month = null, sel = null, months = {};
+    var WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function tick() {
+      document.getElementById('cp-secs').textContent = left;
+      document.getElementById('cp-ring').style.strokeDashoffset = 81.7 * (1 - left / IDLE);
+      if (left <= 0) return closePage();
+      left--;
+    }
+    function poke() { left = IDLE; }
+    ['touchstart', 'pointerdown', 'keydown', 'scroll', 'input'].forEach(function (ev) {
+      page.addEventListener(ev, poke, { passive: true });
+      dialog.addEventListener(ev, poke, { passive: true });
+    });
+
+    function monthOf(day) { return day.slice(0, 7); }
+    function firstOf(mk) { return new Date(mk + '-01T12:00:00'); }
+    function addMonths(mk, n) { var d = firstOf(mk); d.setMonth(d.getMonth() + n); return ymd(d).slice(0, 7); }
+    function addDaysYmd(day, n) { var d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+    // The six-week grid around a month: Sunday on/before the 1st to Saturday after the last day.
+    function gridRange(mk) {
+      var f = firstOf(mk), start = new Date(f); start.setDate(1 - f.getDay());
+      var last = new Date(f); last.setMonth(last.getMonth() + 1); last.setDate(0);
+      var end = new Date(last); end.setDate(last.getDate() + (6 - last.getDay()));
+      return { from: ymd(start), to: ymd(end) };
+    }
+
+    function fetchMonth(mk, force) {
+      var m = months[mk];
+      if (m && m.loading) return m.loading;
+      if (m && m.data && !force) return Promise.resolve(m.data);
+      var r = gridRange(mk);
+      m = months[mk] = months[mk] || {};
+      m.loading = call('loadCalendarRange', r.from, r.to).then(function (d) {
+        m.data = d; m.loading = null; return d;
+      }, function (err) { m.loading = null; throw err; });
+      return m.loading;
+    }
+    function show(force) {
+      var mk = view === 'month' ? month : monthOf(sel);
+      render();
+      fetchMonth(mk, force).then(function () {
+        if (!page.hidden && (view === 'month' ? month : monthOf(sel)) === mk) render();
+      }).catch(function (err) { toast('Could not load the calendar: ' + (err.message || err)); });
+      // Have next and last month ready so the arrows feel instant.
+      if (view === 'month') { fetchMonth(addMonths(mk, 1)).catch(function () {}); fetchMonth(addMonths(mk, -1)).catch(function () {}); }
+    }
+
+    function render() {
+      var title = document.getElementById('cp-title');
+      document.getElementById('cp-up').hidden = view !== 'day';
+      bodyEl.innerHTML = '';
+      var mk = view === 'month' ? month : monthOf(sel);
+      var m = months[mk], d = m && m.data;
+      if (view === 'month') {
+        title.textContent = firstOf(month).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        renderMonth(d);
+      } else {
+        var narrow = window.innerWidth < 700;
+        title.textContent = new Date(sel + 'T12:00:00').toLocaleDateString(undefined, { weekday: narrow ? 'short' : 'long', month: narrow ? 'short' : 'long', day: 'numeric' });
+        renderDay(d);
+      }
+      if (d) (d.errors || []).forEach(function (e) { bodyEl.insertBefore(el('p', { class: 'err', text: e }), bodyEl.firstChild); });
+    }
+
+    function renderMonth(d) {
+      var t = todayYmd(), r = gridRange(month);
+      var grid = el('div', { class: 'cp-grid card' + (d ? '' : ' loading') });
+      WEEK.forEach(function (w) { grid.appendChild(el('div', { class: 'cp-wk', text: w })); });
+      for (var day = r.from; day <= r.to; day = addDaysYmd(day, 1)) {
+        var evs = d ? d.events.filter(function (ev) { return onDay(ev, day); }) : [];
+        var cls = 'cp-day' + (monthOf(day) !== month ? ' other' : '') + (day === t ? ' today' : '') + (day < t ? ' past' : '');
+        var cell = el('button', { class: cls, type: 'button', 'data-day': day }, [el('span', { class: 'cp-num', text: String(+day.slice(8)) })]);
+        var chips = el('div', { class: 'cp-chips' }), dots = el('div', { class: 'cp-dots' });
+        evs.forEach(function (ev, i) {
+          dots.appendChild(el('span', { class: 'ev-dot', style: 'background:' + ev.color }));
+          if (i < 3 || evs.length === 4) {
+            chips.appendChild(el('span', { class: 'cp-chip', style: 'background:' + ev.color + ';color:' + inkOn(ev.color) },
+              [ev.allDay || ev.day < day ? null : el('i', { text: shortTime(ev.start) + ' ' }), ev.title]));
+          }
+        });
+        if (evs.length > 4) chips.appendChild(el('span', { class: 'cp-more', text: '+' + (evs.length - 3) + ' more' }));
+        cell.appendChild(chips); cell.appendChild(dots);
+        (function (dd) { cell.addEventListener('click', function () { openDay(dd); }); })(day);
+        grid.appendChild(cell);
+      }
+      bodyEl.appendChild(grid);
+    }
+
+    function renderDay(d) {
+      var card = el('div', { class: 'card cp-daylist' });
+      if (!d) { card.appendChild(el('div', { class: 'skeleton' })); bodyEl.appendChild(card); return; }
+      var evs = d.events.filter(function (ev) { return onDay(ev, sel); });
+      if (!evs.length) card.appendChild(el('p', { class: 'empty', text: 'Nothing scheduled.' }));
+      evs.forEach(function (ev) {
+        var when = ev.allDay ? 'All day' : (ev.day < sel ? 'Until ' + timeOf(ev.end)
+          : (ev.lastDay > sel ? timeOf(ev.start) + ' onward' : timeOf(ev.start) + ' – ' + timeOf(ev.end)));
+        if (ev.allDay && ev.lastDay > ev.day) {
+          when = 'All day · ' + new Date(ev.day + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+            ' – ' + new Date(ev.lastDay + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+        var past = !ev.allDay && new Date(ev.end) < new Date();
+        card.appendChild(el('div', { class: 'cp-ev' + (past ? ' past' : ''), style: '--c:' + ev.color }, [
+          el('div', { class: 'cp-ev-time', text: when }),
+          el('div', { class: 'cp-ev-title', text: ev.title }),
+          ev.location ? el('div', { class: 'cp-ev-sub', text: '📍 ' + ev.location }) : null,
+          ev.notes ? el('div', { class: 'cp-ev-sub notes', text: ev.notes }) : null
+        ]));
+      });
+      bodyEl.appendChild(card);
+    }
+
+    function openDay(day) { view = 'day'; sel = day; show(false); page.scrollTop = 0; }
+    function step(n) {
+      if (view === 'month') month = addMonths(month, n); else sel = addDaysYmd(sel, n);
+      show(false);
+    }
+    document.getElementById('cp-prev').addEventListener('click', function () { step(-1); });
+    document.getElementById('cp-next').addEventListener('click', function () { step(1); });
+    document.getElementById('cp-up').addEventListener('click', function () { month = monthOf(sel); view = 'month'; show(false); });
+    document.getElementById('cp-today').addEventListener('click', function () {
+      if (view === 'month') month = monthOf(todayYmd()); else sel = todayYmd();
+      show(false);
+    });
+    document.getElementById('cp-add').addEventListener('click', function () {
+      var t = todayYmd();
+      openEventDialog(view === 'day' ? sel : (month === monthOf(t) ? t : month + '-01'));
+    });
+    // Swipe left or right for the next or previous month or day.
+    var sx = null, sy = null;
+    bodyEl.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    bodyEl.addEventListener('touchend', function (e) {
+      if (sx == null) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+      sx = null;
+    });
+
+    function openPage(day) {
+      if (!document.getElementById('money-page').hidden) document.getElementById('mp-back').click();
+      view = day ? 'day' : 'month'; sel = day || null; month = monthOf(todayYmd());
+      page.hidden = false; page.scrollTop = 0; left = IDLE; tick();
+      clearInterval(timer); timer = setInterval(tick, 1000);
+      show(true);
+    }
+    function closePage() {
+      clearInterval(timer); timer = null;
+      if (dialog.open) dialog.close();
+      page.hidden = true;
+    }
+    window.DASH_OPEN_CAL = function () { openPage(null); };
+    window.DASH_CAL_CHANGED = function () { months = {}; if (!page.hidden) show(true); };
+    document.getElementById('cal-ico-day').textContent = new Date().getDate();
+    document.getElementById('cal-ico-mon').textContent = new Date().toLocaleDateString(undefined, { month: 'short' }).toUpperCase();
+    document.getElementById('cal-btn').addEventListener('click', function () { openPage(null); });
+    document.getElementById('cp-back').addEventListener('click', closePage);
+    document.getElementById('money-btn').addEventListener('click', closePage);
   })();
 
   document.getElementById('title').textContent = D.title;
