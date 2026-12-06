@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="ec06eb0f3ac9">
+  <meta name="dash-build" content="69d813e2ee9b">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -507,7 +507,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== 'ec06eb0f3ac9') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== '69d813e2ee9b') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -1808,6 +1808,7 @@
     function warm() { if (!document.hidden && page.hidden) fetchMonth(monthOf(todayYmd()), true).catch(function () {}); }
     setTimeout(warm, 3000);
     setInterval(warm, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(warm, 1500); });
     window.DASH_OPEN_CAL = function () { openPage(null); };
     window.DASH_CAL_CHANGED = function () { months = {}; if (!page.hidden) show(true); };
     document.getElementById('cal-ico-day').textContent = new Date().getDate();
