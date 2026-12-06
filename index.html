@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="1aedb764b3d0">
+  <meta name="dash-build" content="3b164220559d">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -64,6 +64,31 @@
   #bg .sc-lights { mix-blend-mode: screen; }
   #bg .sc-stars { background-image: radial-gradient(0.8px 0.8px at 32.7% 6.6%, #fff, transparent), radial-gradient(1px 1px at 8.1% 20.8%, #fff, transparent), radial-gradient(1px 1px at 58.1% 34.7%, #fff, transparent), radial-gradient(0.8px 0.8px at 4.7% 17.0%, #fff, transparent), radial-gradient(0.8px 0.8px at 24.6% 21.4%, #fff, transparent), radial-gradient(1px 1px at 82.0% 5.6%, #fff, transparent), radial-gradient(0.8px 0.8px at 62.8% 22.6%, #fff, transparent), radial-gradient(1px 1px at 57.6% 15.7%, #fff, transparent), radial-gradient(1px 1px at 5.6% 32.8%, #fff, transparent), radial-gradient(1.5px 1.5px at 42.1% 21.0%, #fff, transparent), radial-gradient(1px 1px at 31.2% 31.2%, #fff, transparent), radial-gradient(1px 1px at 11.1% 22.1%, #fff, transparent), radial-gradient(0.8px 0.8px at 37.5% 21.3%, #fff, transparent), radial-gradient(1.2px 1.2px at 56.3% 23.9%, #fff, transparent), radial-gradient(1px 1px at 67.7% 16.8%, #fff, transparent), radial-gradient(1px 1px at 46.6% 35.2%, #fff, transparent), radial-gradient(1px 1px at 30.4% 30.4%, #fff, transparent), radial-gradient(1.2px 1.2px at 9.0% 12.1%, #fff, transparent), radial-gradient(1px 1px at 86.8% 28.0%, #fff, transparent), radial-gradient(1.5px 1.5px at 60.7% 3.7%, #fff, transparent), radial-gradient(1px 1px at 42.0% 29.0%, #fff, transparent), radial-gradient(0.8px 0.8px at 92.5% 16.6%, #fff, transparent), radial-gradient(1px 1px at 75.9% 22.2%, #fff, transparent), radial-gradient(1.2px 1.2px at 34.3% 14.0%, #fff, transparent), radial-gradient(0.8px 0.8px at 57.8% 17.9%, #fff, transparent), radial-gradient(0.8px 0.8px at 93.6% 18.5%, #fff, transparent), radial-gradient(1.5px 1.5px at 6.9% 27.0%, #fff, transparent), radial-gradient(1px 1px at 98.3% 31.4%, #fff, transparent); background-size: 100% 100%; }
   #bg.scene-on::after { background: rgba(0,0,0,.1); }
+  /* Live weather on the scene: drifting clouds, fog, rain, snow and lightning. Only transforms animate, so the iPad can keep up. */
+  #bg { overflow: hidden; }
+  #bg .wx { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 3s; }
+  #bg .wx-drift { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+  #bg .wx-move { position: absolute; left: 0; width: 200%; background-repeat: repeat-x; will-change: transform; animation: wx-drift 300s linear infinite; }
+  #bg .wx-drift .wx-move { top: 0; height: 46%; background-size: 50% 100%; }
+  #bg .wx-drift .wx-move.b { top: 4%; height: 30%; background-size: 33.34% 100%; animation-duration: 190s; opacity: .7; }
+  #bg .wx-fog .wx-move { top: 26%; height: 34%; background-size: 50% 100%; animation-duration: 150s; }
+  #bg .wx-fog .wx-move.b { top: 46%; height: 40%; background-size: 50% 100%; animation-duration: 95s; opacity: .8; }
+  #bg .wx-snowcover { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; background: #f4f7fb; }
+  #bg .wx-fall { position: absolute; inset: -12% -20%; }
+  #bg .wx-fall i { position: absolute; left: 0; right: 0; bottom: 0; display: block; will-change: transform; animation: linear infinite; }
+  #bg .wx-rain .f { top: -256px; background-size: 256px 256px; animation-name: wx-fall256; animation-duration: .34s; }
+  #bg .wx-rain .n { top: -512px; background-size: 512px 512px; animation-name: wx-fall512; animation-duration: .42s; }
+  #bg .wx-snow .f { top: -256px; background-size: 256px 256px; animation-name: wx-fall256; animation-duration: 11s; }
+  #bg .wx-snow .n { top: -512px; background-size: 512px 512px; animation-name: wx-fall512; animation-duration: 9s; }
+  #bg .wx-snow .wx-fall { animation: wx-sway 5s ease-in-out infinite alternate; }
+  #bg .wx-flash { background: radial-gradient(ellipse at 50% 10%, #fff 0, rgba(225,232,255,.85) 40%, rgba(200,210,255,.5) 100%); mix-blend-mode: screen; transition: none; }
+  #bg .wx-flash.go { animation: wx-flash 1.4s ease-out; }
+  @keyframes wx-drift { to { transform: translate3d(-50%, 0, 0); } }
+  @keyframes wx-fall256 { to { transform: translate3d(0, 256px, 0); } }
+  @keyframes wx-fall512 { to { transform: translate3d(0, 512px, 0); } }
+  @keyframes wx-sway { from { transform: translate3d(-24px, 0, 0); } to { transform: translate3d(24px, 0, 0); } }
+  @keyframes wx-flash { 0% { opacity: 0; } 4% { opacity: .75; } 9% { opacity: .1; } 14% { opacity: .9; } 30% { opacity: .25; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #bg .wx-move, #bg .wx-fall, #bg .wx-fall i { animation: none; } }
   #bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.25); }
   html.has-bg { background: #000; }
   html.has-bg body { background: transparent; }
@@ -380,7 +405,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== '1aedb764b3d0') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== '3b164220559d') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -698,6 +723,7 @@
   function renderWeather(d, body) {
     // Let the live background scene match the sky outside.
     window.DASH_WX_CODE = d.current.code;
+    window.DASH_WX_WIND = d.current.wind;
     if (isFinite(d.lat)) { try { localStorage.setItem('dashLatLon', JSON.stringify({ lat: d.lat, lon: d.lon })); } catch (e) {} }
     if (window.DASH_SCENE_REPAINT) window.DASH_SCENE_REPAINT();
     var now = wx(d.current.code, d.current.isDay);
@@ -1078,6 +1104,45 @@
     if (m) d.setHours(+m[1], +m[2], 0, 0);
     return d;
   }
+  // What the current weather code means for the scene. All values 0..1 except rain/snow (0 none, 1 light, 2 steady, 3 heavy).
+  function sceneWeather(code) {
+    var k = { drift: 0, sky: .12, dark: 0, fog: 0, rain: 0, snow: 0, cover: 0, wet: 0, storm: false };
+    if (code === 1) { k.drift = .2; k.sky = .25; }
+    else if (code === 2) { k.drift = .5; k.sky = .45; }
+    else if (code === 3) { k.drift = .75; k.sky = .92; k.dark = .15; }
+    else if (code === 45 || code === 48) { k.sky = .9; k.dark = .1; k.fog = 1; }
+    else if (code >= 51 && code <= 57) { k.drift = .6; k.sky = 1; k.dark = .3; k.fog = .3; k.rain = 1; k.wet = .6; }
+    else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
+      k.rain = code === 65 || code === 67 || code === 82 ? 3 : code === 61 || code === 80 ? 1.5 : 2;
+      k.drift = .7; k.sky = 1; k.dark = .25 + .1 * k.rain; k.fog = .15 + .1 * k.rain; k.wet = 1;
+    }
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+      k.snow = code === 75 || code === 86 ? 3 : code === 73 ? 2 : 1;
+      k.drift = .6; k.sky = 1; k.dark = .15; k.fog = .15 + .1 * k.snow; k.cover = .12 + .1 * k.snow;
+    }
+    else if (code >= 95) { k.rain = 3; k.drift = .8; k.sky = 1; k.dark = .75; k.fog = .35; k.wet = 1; k.storm = true; }
+    return k;
+  }
+  // Repeating tiles of rain streaks or snowflakes, drawn once as SVG. Same seed, same pattern.
+  function fallTile(size, count, snow, near, seed) {
+    var r = seed, out = [];
+    function rnd() { r = (r * 16807) % 2147483647; return r / 2147483647; }
+    for (var i = 0; i < count; i++) {
+      var x = (rnd() * size).toFixed(1), y = rnd() * size, a = (near ? .35 : .22) + rnd() * .3;
+      if (snow) {
+        var rad = (near ? 2.2 : 1.4) + rnd() * (near ? 2 : 1.3);
+        [y, y - size, y + size].forEach(function (yy) {
+          out.push('<circle cx="' + x + '" cy="' + yy.toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="#fff" fill-opacity="' + (a + .3).toFixed(2) + '"/>');
+        });
+      } else {
+        var len = (near ? 34 : 16) + rnd() * (near ? 30 : 14);
+        [y, y - size].forEach(function (yy) {
+          out.push('<line x1="' + x + '" y1="' + yy.toFixed(1) + '" x2="' + x + '" y2="' + (yy + len).toFixed(1) + '" stroke="#dfe8f5" stroke-opacity="' + a.toFixed(2) + '" stroke-width="' + (near ? 1.6 : 1) + '" stroke-linecap="round"/>');
+        });
+      }
+    }
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '">' + out.join('') + '</svg>') + '")';
+  }
   function buildScene(layer) {
     var url = SCENE_BASE + 'view.jpg';
     layer.innerHTML =
@@ -1085,12 +1150,45 @@
       '<div class="sc sc-sky"></div><div class="sc sc-stars"></div>' +
       '<div class="sc-moon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49.5" fill="rgba(150,160,190,.22)"/><path fill="#f3efe0"/></svg></div>' +
       '<div class="sc sc-sun"></div>' +
-      '<div class="sc sc-clouds"></div><div class="sc sc-land"></div>' +
-      '<div class="sc sc-tint"></div><div class="sc sc-warm"></div><div class="sc sc-lights"></div></div>';
+      '<div class="sc sc-clouds"></div><div class="wx wx-drift"><div class="wx-move"></div><div class="wx-move b"></div></div>' +
+      '<div class="sc sc-land"></div><div class="wx wx-snowcover"></div>' +
+      '<div class="sc sc-tint"></div><div class="sc sc-warm"></div><div class="sc sc-lights"></div>' +
+      '<div class="wx wx-fog"><div class="wx-move"></div><div class="wx-move b"></div></div>' +
+      '<div class="wx wx-rain"><div class="wx-fall"><i class="f"></i><i class="n"></i></div></div>' +
+      '<div class="wx wx-snow"><div class="wx-fall"><i class="f"></i><i class="n"></i></div></div>' +
+      '<div class="wx wx-flash"></div></div>';
     var q = function (c) { return layer.querySelector(c); };
     q('.sc-clouds').style.backgroundImage = q('.sc-land').style.backgroundImage = 'url("' + url + '")';
     q('.sc-clouds').style.webkitMaskImage = q('.sc-clouds').style.maskImage = 'url("' + SCENE_BASE + 'sky-mask.png")';
     q('.sc-land').style.webkitMaskImage = q('.sc-land').style.maskImage = 'url("' + SCENE_BASE + 'land-mask.png")';
+    q('.wx-drift').style.webkitMaskImage = q('.wx-drift').style.maskImage = 'url("' + SCENE_BASE + 'sky-mask.png")';
+    q('.wx-snowcover').style.webkitMaskImage = q('.wx-snowcover').style.maskImage = 'url("' + SCENE_BASE + 'land-mask.png")';
+    layer.querySelectorAll('.wx-drift .wx-move').forEach(function (n) { n.style.backgroundImage = 'url("' + SCENE_BASE + 'clouds.png")'; });
+    layer.querySelectorAll('.wx-fog .wx-move').forEach(function (n) { n.style.backgroundImage = 'url("' + SCENE_BASE + 'fog.png")'; });
+    var tiles = {}, flashTimer = null;
+    function setFall(kind, amount) {
+      var key = kind + amount;
+      if (tiles[kind] === key) return;
+      tiles[kind] = key;
+      var snow = kind === 'snow', box = q('.wx-' + kind);
+      box.querySelector('.f').style.backgroundImage = amount ? fallTile(256, Math.round((snow ? 36 : 34) * amount), snow, false, 11) : 'none';
+      box.querySelector('.n').style.backgroundImage = amount > 1 ? fallTile(512, Math.round((snow ? 10 : 12) * (amount - 1)), snow, true, 29) : 'none';
+      box.querySelector('.n').style.display = amount > 1 ? '' : 'none';
+    }
+    // Thunderstorms: a lightning flash every 6 to 20 seconds while the scene is up.
+    function lightning(on) {
+      if (!on) { clearTimeout(flashTimer); flashTimer = null; return; }
+      if (flashTimer) return;
+      (function next() {
+        flashTimer = setTimeout(function () {
+          var f = q('.wx-flash');
+          if (!f || !document.body.contains(f)) { flashTimer = null; return; }
+          f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+          next();
+        }, 6000 + Math.random() * 14000);
+      })();
+    }
+    SCENE.stopWeather = function () { lightning(false); };
     q('.sc-lights').style.backgroundImage = SCENE.lamps.map(function (l) {
       return 'radial-gradient(circle at ' + l[0] + '% ' + l[1] + '%, rgba(255,196,110,.95) 0, rgba(255,170,80,.35) ' + (l[2] * .35) + '%, transparent ' + l[2] + '%)';
     }).join(', ');
@@ -1103,8 +1201,9 @@
     function paint() {
       var when = sceneNow(), where = sceneWhere(), pos = sunPosition(when, where.lat, where.lon), L = sceneLook(pos.alt);
       var moon = moonInfo(when, where.lat, where.lon), moonEl = q('.sc-moon');
-      var cloudy = window.DASH_WX_CODE == null ? 1 : window.DASH_WX_CODE;
-      var overcast = cloudy >= 3 ? .8 : cloudy === 2 ? .45 : cloudy === 1 ? .25 : .12;
+      var forced = /[?&]wx=(\d+)/.exec(location.search), code = forced ? +forced[1] : window.DASH_WX_CODE == null ? 1 : window.DASH_WX_CODE;
+      var W = sceneWeather(code), overcast = W.sky;
+      L.bri *= 1 - W.dark * .3;
       var x = skyX(pos.az), y = skyY(pos.alt);
       var glow = L.glow * (1 - overcast * .55);
       // Moon: same placement as the sun; faint by day, bright at night, hidden behind clouds and hills.
@@ -1122,13 +1221,34 @@
         ? 'radial-gradient(circle at ' + x + '% ' + y + '%, rgba(255,255,245,' + (1 - overcast * .6) + ') 0, rgba(255,252,235,' + (1 - overcast * .6) + ') 1.6%, rgba(255,226,170,' + glow * .85 + ') 2.4%, rgba(255,205,140,' + glow * .45 + ') 9%, rgba(255,190,120,' + glow * .18 + ') 26%, transparent 55%)'
         : 'none';
       q('.sc-clouds').style.opacity = overcast;
-      q('.sc-clouds').style.filter = 'brightness(' + L.bri * 1.05 + ') saturate(' + L.sat + ')';
       q('.sc-land').style.filter = 'brightness(' + L.bri + ') saturate(' + L.sat + ') contrast(' + (1 + glow * .08) + ')';
       q('.sc-tint').style.background = L.tint;
       q('.sc-tint').style.opacity = L.tintA;
       q('.sc-warm').style.background = 'radial-gradient(circle at ' + x + '% ' + y + '%, rgba(255,200,130,.9) 0, transparent 70%)';
       q('.sc-warm').style.opacity = glow * .55;
       q('.sc-lights').style.opacity = L.lights;
+      // Weather on top of the light. Dim it at night so it doesn't glow.
+      var lit = Math.min(1, L.bri), skyDark = 1 - W.dark * .45;
+      q('.sc-clouds').style.filter = 'brightness(' + L.bri * 1.05 * skyDark + ') saturate(' + L.sat * (1 - W.dark * .4) + ')';
+      if (W.wet) q('.sc-land').style.filter = 'brightness(' + L.bri * (1 - .1 * W.wet) + ') saturate(' + L.sat * (1 + .1 * W.wet) + ') contrast(' + (1.04 + glow * .08) + ')';
+      if (W.fog) q('.sc-land').style.filter += ' contrast(' + (1 - W.fog * .25) + ')';
+      if (W.cover) q('.sc-land').style.filter += ' saturate(' + (1 - W.cover) + ')';
+      var drift = q('.wx-drift');
+      drift.style.opacity = W.drift * (.35 + .65 * lit);
+      drift.querySelectorAll('.wx-move').forEach(function (n) { n.style.filter = 'brightness(' + (L.bri * .9 * (1 - W.dark * .55)) + ')'; });
+      q('.wx-snowcover').style.opacity = W.cover * (.4 + .6 * lit);
+      var fog = q('.wx-fog'), fogTone = hexMix('#8a93a0', '#d4d9de', lit);
+      fog.style.opacity = W.fog;
+      fog.style.background = 'linear-gradient(to bottom, transparent 8%, ' + fogTone.replace('rgb', 'rgba').replace(')', ',' + (.25 + .3 * W.fog) + ')') + ' 40%, ' +
+        fogTone.replace('rgb', 'rgba').replace(')', ',' + (.45 + .35 * W.fog) + ')') + ' 55%, ' + fogTone.replace('rgb', 'rgba').replace(')', ',.18)') + ' 100%)';
+      fog.querySelectorAll('.wx-move').forEach(function (n) { n.style.filter = 'brightness(' + (.55 + .45 * lit) + ')'; });
+      setFall('rain', W.rain); setFall('snow', W.snow);
+      var wind = window.DASH_WX_WIND || 0, fw = /[?&]wind=(\d+)/.exec(location.search);
+      if (fw) wind = +fw[1];
+      q('.wx-rain .wx-fall').style.transform = 'rotate(' + Math.min(22, 4 + wind * .9) + 'deg)';
+      q('.wx-rain').style.opacity = W.rain ? .45 + .55 * lit : 0;
+      q('.wx-snow').style.opacity = W.snow ? .55 + .45 * lit : 0;
+      lightning(W.storm);
     }
     layer.classList.add('scene-on');
     size(); paint();
@@ -1138,7 +1258,8 @@
   }
   function stopScene(layer) {
     if (SCENE.timer) clearInterval(SCENE.timer);
-    SCENE.timer = null; SCENE.repaint = window.DASH_SCENE_REPAINT = null;
+    if (SCENE.stopWeather) SCENE.stopWeather();
+    SCENE.timer = null; SCENE.repaint = window.DASH_SCENE_REPAINT = SCENE.stopWeather = null;
     layer.innerHTML = '';
     layer.classList.remove('scene-on');
   }
