@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="e4cc38219aff">
+  <meta name="dash-build" content="1af9eb1945a0">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -90,6 +90,12 @@
   @keyframes wx-flash { 0% { opacity: 0; } 4% { opacity: .75; } 9% { opacity: .1; } 14% { opacity: .9; } 30% { opacity: .25; } 100% { opacity: 0; } }
   #bg .wx:not(.live) .wx-move, #bg .wx:not(.live) .wx-fall { display: none; }
   html.page-open .top, html.page-open #widgets { visibility: hidden; }
+  /* The background only shows on the home page: Calendar and Money get a plain backdrop. */
+  html.page-open #bg { display: none; }
+  html.has-bg.page-open #cal-page, html.has-bg.page-open #money-page { background: var(--bg); }
+  /* Speed guard levels (set per device when it can't keep up): 1 = fewer moving layers, 2 = still weather. */
+  html.wx-lite #bg .wx-fall .n, html.wx-lite #bg .wx-move.b { display: none; }
+  html.wx-still #bg .wx-move, html.wx-still #bg .wx-fall, html.wx-still #bg .wx-fall i { animation: none; }
   html.bg-paused #bg .wx-move, html.bg-paused #bg .wx-fall, html.bg-paused #bg .wx-fall i { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { #bg .wx-move, #bg .wx-fall, #bg .wx-fall i { animation: none; } }
   #bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.25); }
@@ -510,7 +516,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== 'e4cc38219aff') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== '1af9eb1945a0') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -1405,8 +1411,43 @@
     window.addEventListener('resize', size);
     SCENE.timer = setInterval(paint, 60 * 1000);
     SCENE.repaint = window.DASH_SCENE_REPAINT = paint;
+    speedGuard();
+  }
+  // Speed guard: the moving weather must never make the dashboard slow. While the home page is
+  // showing moving weather, count frames now and then; if the device can't keep up, step down to
+  // fewer moving layers (level 1), then to still weather (level 2). Remembered per device.
+  function wxLevel() { try { return +localStorage.getItem('dashWxLevel') || 0; } catch (e) { return 0; } }
+  function setWxLevel(n) {
+    try { localStorage.setItem('dashWxLevel', n); } catch (e) {}
+    document.documentElement.classList.toggle('wx-lite', n >= 1);
+    document.documentElement.classList.toggle('wx-still', n >= 2);
+  }
+  function speedGuard() {
+    setWxLevel(wxLevel());
+    clearTimeout(SCENE.guard);
+    var bad = 0;
+    function idle() {
+      var h = document.documentElement.classList;
+      return !h.contains('bg-moving') || h.contains('bg-paused') || h.contains('wx-still') || document.hidden;
+    }
+    function check() {
+      if (!SCENE.timer) return;
+      if (idle()) { SCENE.guard = setTimeout(check, 15000); return; }
+      var n = 0, t0 = performance.now();
+      (function frame(t) {
+        if (idle()) { SCENE.guard = setTimeout(check, 15000); return; }
+        n++;
+        if (t - t0 < 3000) return requestAnimationFrame(frame);
+        var fps = n * 1000 / (t - t0);
+        bad = fps < 45 ? bad + 1 : 0;
+        if (bad >= 2) { bad = 0; setWxLevel(Math.min(2, wxLevel() + 1)); }
+        SCENE.guard = setTimeout(check, bad ? 2000 : 60000);
+      })(t0);
+    }
+    SCENE.guard = setTimeout(check, 8000);
   }
   function stopScene(layer) {
+    clearTimeout(SCENE.guard);
     if (SCENE.timer) clearInterval(SCENE.timer);
     if (SCENE.stopWeather) SCENE.stopWeather();
     document.documentElement.classList.remove('bg-moving');
@@ -1458,6 +1499,7 @@
       btn.addEventListener('click', function () {
         grid.querySelectorAll('.selected').forEach(function (n) { n.classList.remove('selected'); });
         btn.classList.add('selected');
+        if (key === 'our-view') { try { localStorage.removeItem('dashWxLevel'); } catch (e) {} }
         applyBg(key);
       });
       grid.appendChild(btn);
