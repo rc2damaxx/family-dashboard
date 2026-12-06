@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="d1e6b2ee07c4">
+  <meta name="dash-build" content="ec06eb0f3ac9">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -88,6 +88,9 @@
   @keyframes wx-fall512 { to { transform: translate3d(0, 512px, 0); } }
   @keyframes wx-sway { from { transform: translate3d(-24px, 0, 0); } to { transform: translate3d(24px, 0, 0); } }
   @keyframes wx-flash { 0% { opacity: 0; } 4% { opacity: .75; } 9% { opacity: .1; } 14% { opacity: .9; } 30% { opacity: .25; } 100% { opacity: 0; } }
+  #bg .wx:not(.live) .wx-move, #bg .wx:not(.live) .wx-fall { display: none; }
+  html.page-open .top, html.page-open #widgets { visibility: hidden; }
+  html.bg-paused #bg .wx-move, html.bg-paused #bg .wx-fall, html.bg-paused #bg .wx-fall i { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { #bg .wx-move, #bg .wx-fall, #bg .wx-fall i { animation: none; } }
   #bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.25); }
   html.has-bg { background: #000; }
@@ -95,6 +98,10 @@
   html.has-bg .top h1, html.has-bg .top p { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
   html.has-bg .card { background: color-mix(in srgb, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   html.has-bg .icon-btn { background: color-mix(in srgb, var(--card) 75%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  /* While weather is moving behind them, cards skip the blur (re-blurring every frame stalls older iPads). */
+  html.bg-moving .card, html.bg-moving .icon-btn, html.bg-moving .side-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.bg-moving .card { background: color-mix(in srgb, var(--card) 88%, transparent); }
+  html.bg-moving .side-btn, html.bg-moving .icon-btn { background: color-mix(in srgb, var(--card) 92%, transparent); }
   .bg-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: auto; align-content: start; gap: 8px; max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .bg-opt { position: relative; border: 2px solid transparent; border-radius: 12px; padding: 0; overflow: hidden; cursor: pointer; height: 84px; background: var(--bg) center / cover; color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; }
   .bg-opt span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; background: linear-gradient(transparent, rgba(0,0,0,.7)); text-align: left; }
@@ -182,7 +189,7 @@
   .cal-ico b { color: #1d2330; font-size: 15px; line-height: 19px; text-align: center; }
   #cal-page { position: fixed; inset: 0; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); }
   #cal-page[hidden] { display: none; }
-  html.has-bg #cal-page { background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html.has-bg #cal-page { background: rgba(10,12,18,.82); } /* no full-screen blur: too slow on older iPads */
   html.has-bg #cal-page .card { background: color-mix(in srgb, var(--card) 88%, transparent); }
   html.has-bg .cp-nav { color: #fff; }
   .mp-wrap.cp-wrap { max-width: 1200px; }
@@ -261,7 +268,7 @@
   .side-btn .side-ico.money-ico { color: inherit; }
   #money-page { position: fixed; inset: 0; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); }
   #money-page[hidden] { display: none; }
-  html.has-bg #money-page { background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html.has-bg #money-page { background: rgba(10,12,18,.82); } /* no full-screen blur: too slow on older iPads */
   html.has-bg .mp-title { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
   html.has-bg #money-page .card { background: color-mix(in srgb, var(--card) 85%, transparent); }
   .mp-wrap { max-width: 720px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
@@ -500,7 +507,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== 'd1e6b2ee07c4') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== 'ec06eb0f3ac9') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -1312,6 +1319,7 @@
         flashTimer = setTimeout(function () {
           var f = q('.wx-flash');
           if (!f || !document.body.contains(f)) { flashTimer = null; return; }
+          if (document.documentElement.classList.contains('bg-paused')) return next();
           f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
           next();
         }, 6000 + Math.random() * 14000);
@@ -1377,6 +1385,12 @@
       q('.wx-rain .wx-fall').style.transform = 'rotate(' + Math.min(22, 4 + wind * .9) + 'deg)';
       q('.wx-rain').style.opacity = W.rain ? .45 + .55 * lit : 0;
       q('.wx-snow').style.opacity = W.snow ? .55 + .45 * lit : 0;
+      // Only layers in use keep animating; the rest are switched off (CSS hides them unless .live).
+      q('.wx-drift').classList.toggle('live', W.drift > 0);
+      q('.wx-fog').classList.toggle('live', W.fog > 0);
+      q('.wx-rain').classList.toggle('live', W.rain > 0);
+      q('.wx-snow').classList.toggle('live', W.snow > 0);
+      document.documentElement.classList.toggle('bg-moving', W.drift > 0 || W.fog > 0 || W.rain > 0 || W.snow > 0);
       lightning(W.storm);
     }
     layer.classList.add('scene-on');
@@ -1388,6 +1402,7 @@
   function stopScene(layer) {
     if (SCENE.timer) clearInterval(SCENE.timer);
     if (SCENE.stopWeather) SCENE.stopWeather();
+    document.documentElement.classList.remove('bg-moving');
     SCENE.timer = null; SCENE.repaint = window.DASH_SCENE_REPAINT = SCENE.stopWeather = null;
     layer.innerHTML = '';
     layer.classList.remove('scene-on');
@@ -1450,6 +1465,21 @@
     document.getElementById('bg-dialog').showModal();
   }
   document.getElementById('edit-bg').addEventListener('click', openBgDialog);
+  // Freeze the moving background while the Calendar or Money page covers it, or the app is in
+  // the background. Older iPads can't blur a full-screen page over moving weather and still keep
+  // up with taps.
+  (function () {
+    var pages = [document.getElementById('cal-page'), document.getElementById('money-page')];
+    function sync() {
+      var covered = pages.some(function (p) { return p && !p.hidden; });
+      document.documentElement.classList.toggle('bg-paused', covered || document.hidden);
+      document.documentElement.classList.toggle('page-open', covered);
+    }
+    var mo = new MutationObserver(sync);
+    pages.forEach(function (p) { if (p) mo.observe(p, { attributes: true, attributeFilter: ['hidden'] }); });
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  })();
   applyBg(savedBg());
 
   // ---------- Kids' money (Money button) ----------
@@ -1659,7 +1689,14 @@
       render();
       fetchMonth(mk, force).then(function () {
         if (!page.hidden && (view === 'month' ? month : monthOf(sel)) === mk) render();
-      }).catch(function (err) { toast('Could not load the calendar: ' + (err.message || err)); });
+      }).catch(function (err) {
+        if (page.hidden) return;
+        var m = months[mk];
+        if (m && m.data) return toast('Could not refresh the calendar: ' + (err.message || err));
+        // Nothing to show: say so on the page, not only in a toast that disappears.
+        bodyEl.innerHTML = '';
+        bodyEl.appendChild(el('div', { class: 'card' }, [el('p', { class: 'err', text: 'Couldn\'t load the calendar (' + (err.message || err) + '). Tap Today to try again.' })]));
+      });
       // Have next and last month ready so the arrows feel instant.
       if (view === 'month') { fetchMonth(addMonths(mk, 1)).catch(function () {}); fetchMonth(addMonths(mk, -1)).catch(function () {}); }
     }
@@ -1738,7 +1775,8 @@
     document.getElementById('cp-up').addEventListener('click', function () { month = monthOf(sel); view = 'month'; show(false); });
     document.getElementById('cp-today').addEventListener('click', function () {
       if (view === 'month') month = monthOf(todayYmd()); else sel = todayYmd();
-      show(false);
+      var cur = months[view === 'month' ? month : monthOf(sel)];
+      show(!(cur && cur.data));
     });
     document.getElementById('cp-add').addEventListener('click', function () {
       var t = todayYmd();
@@ -1766,6 +1804,10 @@
       if (dialog.open) dialog.close();
       page.hidden = true;
     }
+    // Keep this month loaded in the background, so the page opens with its events already there.
+    function warm() { if (!document.hidden && page.hidden) fetchMonth(monthOf(todayYmd()), true).catch(function () {}); }
+    setTimeout(warm, 3000);
+    setInterval(warm, 10 * 60 * 1000);
     window.DASH_OPEN_CAL = function () { openPage(null); };
     window.DASH_CAL_CHANGED = function () { months = {}; if (!page.hidden) show(true); };
     document.getElementById('cal-ico-day').textContent = new Date().getDate();
