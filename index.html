@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="c7839ffce401">
+  <meta name="dash-build" content="9e427f0c91d6">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -244,6 +244,15 @@
   .cp-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .cp-legend .ev-dot { transform: none; }
   .cp-daylist { max-width: 760px; }
+  button.cp-ev { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; position: relative; border-left: 6px solid var(--c); padding: 8px 64px 8px 14px; margin: 10px 0; border-radius: 0 10px 10px 0; }
+  button.cp-ev:first-child { margin-top: 0; }
+  button.cp-ev:last-child { margin-bottom: 0; }
+  button.cp-ev:active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .cp-ev-edit { position: absolute; right: 4px; top: 8px; font-size: 14px; font-weight: 600; color: var(--accent); }
+  .btn.danger { background: transparent; color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); }
+  .btn.danger.armed { background: var(--bad); color: #fff; }
+  .row.actions .spacer { flex: 1; }
+  .ev-keep { font-size: 14px; margin: 0; }
   .cp-ev { border-left: 6px solid var(--c); padding: 8px 0 8px 14px; margin: 10px 0; }
   .cp-ev:first-child { margin-top: 0; }
   .cp-ev:last-child { margin-bottom: 0; }
@@ -261,6 +270,8 @@
   dialog { border: 0; border-radius: 18px; padding: 0; width: min(520px, calc(100% - 24px)); background: var(--card); color: var(--text); }
   dialog::backdrop { background: rgba(0,0,0,.45); }
   dialog form { padding: 20px; display: grid; gap: 12px; }
+  #event-when { display: grid; gap: 12px; }
+  #event-when[hidden], .row.times[hidden], #event-scope[hidden] { display: none; }
   dialog h2 { font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--text); }
   dialog label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
   dialog label.check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 16px; }
@@ -432,19 +443,28 @@
 
   <dialog id="event-dialog">
     <form id="event-form" method="dialog">
-      <h2>Add event</h2>
+      <h2 id="event-title">Add event</h2>
       <label>What<input name="title" required autocomplete="off" placeholder="Soccer practice"></label>
       <label>Calendar<select name="calendarId"></select></label>
       <label>Category<span class="cat-pick"><span class="cat-swatch" id="cat-swatch"></span><select name="category"></select></span></label>
+      <div class="seg two" id="event-scope" hidden>
+        <button type="button" data-scope="one" class="on">This day only</button>
+        <button type="button" data-scope="series">All of them</button>
+      </div>
+      <p class="muted ev-keep" id="event-keep" hidden></p>
+      <div id="event-when">
       <label>Date<input name="date" type="date" required></label>
       <label class="check"><input name="allDay" type="checkbox"> All day</label>
       <div class="row times">
         <label>Starts<input name="startTime" type="time" value="09:00"></label>
         <label>Ends<input name="endTime" type="time" value="10:00"></label>
       </div>
+      </div>
       <label><span>Where <span class="muted">(optional)</span></span><input name="location" autocomplete="off"></label>
       <p class="form-error" hidden></p>
       <div class="row actions">
+        <button type="button" class="btn danger" id="event-delete" hidden>Delete</button>
+        <span class="spacer"></span>
         <button type="button" class="btn ghost" data-close>Cancel</button>
         <button type="submit" class="btn primary">Save</button>
       </div>
@@ -493,6 +513,8 @@
   var CALLS = {
     getWidget: function (k, id, force) { return api({ api: 'widget', id: id, force: force ? '1' : '0' }); },
     loadCalendarRange: function (k, from, to) { return api({ api: 'calendarRange', from: from, to: to }); },
+    updateCalendarEvent: function (k, ev) { return api({ api: 'updateEvent', data: JSON.stringify(ev) }); },
+    deleteCalendarEvent: function (k, ev) { return api({ api: 'deleteEvent', data: JSON.stringify(ev) }); },
     addCalendarEvent: function (k, ev) { return api({ api: 'addEvent', data: JSON.stringify(ev) }); },
     getMoney: function (k, dev) { return api({ api: 'money', device: dev || '' }); },
     changeMoney: function (k, req) { return api({ api: 'moneyChange', data: JSON.stringify(req) }); },
@@ -524,7 +546,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== 'c7839ffce401') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== '9e427f0c91d6') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -1045,21 +1067,89 @@
   });
   dialog.querySelector('[data-close]').addEventListener('click', function () { dialog.close(); });
 
-  function openEventDialog(day) {
+  // The dialog adds an event, or (from the calendar page's day list) edits or deletes one.
+  var editing = null, delArmed = false, scope = 'one';
+  var scopeBox = document.getElementById('event-scope');
+  var delBtn = document.getElementById('event-delete');
+  function hhmm(iso) { var d = new Date(iso); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function shortDate(day) { return new Date(day + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  function resetDelete() { delArmed = false; delBtn.textContent = scope === 'series' ? 'Delete all' : 'Delete'; delBtn.classList.remove('armed'); }
+  // Repeating events: "This day only" or "All of them". For all of them, the name, place
+  // and category change; times stay as they are (those change in Google Calendar).
+  function setScope(v) {
+    scope = v;
+    Array.prototype.forEach.call(scopeBox.children, function (b) { b.classList.toggle('on', b.getAttribute('data-scope') === v); });
+    var multi = editing && editing.lastDay > editing.day;
+    document.getElementById('event-when').hidden = !!multi || v === 'series';
+    form.date.required = !multi && v !== 'series';
+    var keep = document.getElementById('event-keep');
+    keep.hidden = !(multi || v === 'series');
+    keep.textContent = multi ? 'Runs ' + shortDate(editing.day) + ' to ' + shortDate(editing.lastDay) + '. Change its dates in Google Calendar.'
+      : 'Changes the name, category and place of every one. To change their times, use Google Calendar.';
+    resetDelete();
+  }
+  Array.prototype.forEach.call(scopeBox.children, function (b) {
+    b.addEventListener('click', function () { setScope(b.getAttribute('data-scope')); });
+  });
+
+  function openEventDialog(day, ev) {
+    editing = ev && ev.id ? ev : null;
     form.reset();
-    form.date.value = typeof day === 'string' ? day : todayYmd();
-    form.category.value = CATEGORIES[0].colorId; showSwatch();
-    form.querySelector('.times').hidden = false;
+    var keepOpt = form.category.querySelector('option[value=""]');
+    if (keepOpt) keepOpt.remove();
+    document.getElementById('event-title').textContent = editing ? 'Edit event' : 'Add event';
+    delBtn.hidden = !editing;
+    scopeBox.hidden = !(editing && editing.recurring);
+    setScope('one');
+    if (editing) {
+      form.title.value = editing.title;
+      form.location.value = editing.location || '';
+      form.calendarId.value = editing.calendarId;
+      form.date.value = editing.day;
+      form.allDay.checked = !!editing.allDay;
+      if (!editing.allDay) { form.startTime.value = hhmm(editing.start); form.endTime.value = hhmm(editing.end); }
+      var match = CATEGORIES.filter(function (c) { return c.colorId === editing.colorId; })[0];
+      if (!match) form.category.insertBefore(el('option', { value: '', text: 'Keep current color' }), form.category.firstChild);
+      form.category.value = match ? match.colorId : '';
+    } else {
+      form.date.value = typeof day === 'string' ? day : todayYmd();
+      form.category.value = CATEGORIES[0].colorId;
+    }
+    showSwatch();
+    if (!form.category.value && editing) document.getElementById('cat-swatch').style.background = editing.color;
+    form.querySelector('.times').hidden = form.allDay.checked;
     form.querySelector('.form-error').hidden = true;
     dialog.showModal();
-    form.title.focus();
+    if (!editing) form.title.focus();
   }
+  window.DASH_EDIT_EVENT = function (ev) { openEventDialog(ev.day, ev); };
+
+  function changed(msg) {
+    dialog.close();
+    toast(msg);
+    load('calendar', true);
+    if (window.DASH_CAL_CHANGED) window.DASH_CAL_CHANGED();
+  }
+  function showError(err) {
+    var p = form.querySelector('.form-error');
+    p.textContent = err.message || String(err); p.hidden = false;
+  }
+
+  // Delete takes two taps: the first turns the button into "Tap again to delete".
+  delBtn.addEventListener('click', function () {
+    if (!editing) return;
+    if (!delArmed) { delArmed = true; delBtn.textContent = scope === 'series' ? 'Tap again to delete every one' : 'Tap again to delete'; delBtn.classList.add('armed'); return; }
+    delBtn.disabled = true; delBtn.textContent = 'Deleting…';
+    call('deleteCalendarEvent', { id: editing.id, calendarId: editing.calendarId, scope: scope })
+      .then(function () { changed('Event deleted'); }, showError)
+      .then(function () { delBtn.disabled = false; resetDelete(); });
+  });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var btn = form.querySelector('[type=submit]');
     btn.disabled = true; btn.textContent = 'Saving…';
-    call('addCalendarEvent', {
+    var data = {
       calendarId: form.calendarId.value,
       colorId: form.category.value,
       title: form.title.value,
@@ -1068,15 +1158,17 @@
       startTime: form.startTime.value,
       endTime: form.endTime.value,
       location: form.location.value
-    }).then(function () {
-      dialog.close();
-      toast('Event added');
-      load('calendar', true);
-      if (window.DASH_CAL_CHANGED) window.DASH_CAL_CHANGED();
-    }).catch(function (err) {
-      var p = form.querySelector('.form-error');
-      p.textContent = err.message || String(err); p.hidden = false;
-    }).then(function () { btn.disabled = false; btn.textContent = 'Save'; });
+    };
+    var req;
+    if (editing) {
+      data.id = editing.id; data.calendarId = editing.calendarId;
+      data.keepTime = editing.lastDay > editing.day;
+      data.scope = scope;
+      req = call('updateCalendarEvent', data).then(function () { changed('Event updated'); });
+    } else {
+      req = call('addCalendarEvent', data).then(function () { changed('Event added'); });
+    }
+    req.catch(showError).then(function () { btn.disabled = false; btn.textContent = 'Save'; });
   });
 
   // ---------- Page ----------
@@ -1832,12 +1924,15 @@
             ' – ' + new Date(ev.lastDay + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
         }
         var past = !ev.allDay && new Date(ev.end) < new Date();
-        card.appendChild(el('div', { class: 'cp-ev' + (past ? ' past' : ''), style: '--c:' + ev.color }, [
+        var row = el('button', { class: 'cp-ev' + (past ? ' past' : ''), type: 'button', style: '--c:' + ev.color }, [
+          el('span', { class: 'cp-ev-edit', text: 'Edit \u203A' }),
           el('div', { class: 'cp-ev-time', text: when }),
           el('div', { class: 'cp-ev-title', text: ev.title }),
           ev.location ? el('div', { class: 'cp-ev-sub', text: '📍 ' + ev.location }) : null,
           ev.notes ? el('div', { class: 'cp-ev-sub notes', text: ev.notes }) : null
-        ]));
+        ]);
+        row.addEventListener('click', function () { if (window.DASH_EDIT_EVENT) window.DASH_EDIT_EVENT(ev); });
+        card.appendChild(row);
       });
       bodyEl.appendChild(card);
     }
