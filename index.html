@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="1af9eb1945a0">
+  <meta name="dash-build" content="c7839ffce401">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -236,6 +236,13 @@
     .side-btns { grid-auto-flow: column; }
     .side-btn { width: 60px; }
   }
+  .cat-pick { display: flex; align-items: center; gap: 10px; }
+  .cat-pick select { flex: 1; }
+  .cat-swatch { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+  .cp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 4px 0; font-size: 14px; font-weight: 600; }
+  html.has-bg .cp-legend { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .cp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .cp-legend .ev-dot { transform: none; }
   .cp-daylist { max-width: 760px; }
   .cp-ev { border-left: 6px solid var(--c); padding: 8px 0 8px 14px; margin: 10px 0; }
   .cp-ev:first-child { margin-top: 0; }
@@ -428,6 +435,7 @@
       <h2>Add event</h2>
       <label>What<input name="title" required autocomplete="off" placeholder="Soccer practice"></label>
       <label>Calendar<select name="calendarId"></select></label>
+      <label>Category<span class="cat-pick"><span class="cat-swatch" id="cat-swatch"></span><select name="category"></select></span></label>
       <label>Date<input name="date" type="date" required></label>
       <label class="check"><input name="allDay" type="checkbox"> All day</label>
       <div class="row times">
@@ -516,7 +524,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== '1af9eb1945a0') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== 'c7839ffce401') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -1015,6 +1023,21 @@
   // ---------- Add event ----------
   var dialog = document.getElementById('event-dialog');
   var form = document.getElementById('event-form');
+  // Categories set the event's Google Calendar color (only Google's 11 classic colors
+  // can be read and written by scripts). Shown as a legend on the calendar page too.
+  var CATEGORIES = [
+    { name: 'Family', colorId: '11', color: '#d50000' },   // Tomato
+    { name: 'Theater', colorId: '5', color: '#f6bf26' },   // Banana
+    { name: 'School', colorId: '9', color: '#3f51b5' },    // Blueberry
+    { name: 'Work', colorId: '8', color: '#616161' },      // Graphite
+    { name: 'Co-Op', colorId: '3', color: '#8e24aa' }      // Grape
+  ];
+  CATEGORIES.forEach(function (c) { form.category.appendChild(el('option', { value: c.colorId, text: c.name })); });
+  function showSwatch() {
+    var c = CATEGORIES.filter(function (x) { return x.colorId === form.category.value; })[0];
+    document.getElementById('cat-swatch').style.background = c ? c.color : 'transparent';
+  }
+  form.category.addEventListener('change', showSwatch);
   D.calendars.forEach(function (c) { form.calendarId.appendChild(el('option', { value: c.id, text: c.name })); });
   if (D.calendars.length < 2) form.calendarId.parentNode.hidden = true;
   form.allDay.addEventListener('change', function () {
@@ -1025,6 +1048,7 @@
   function openEventDialog(day) {
     form.reset();
     form.date.value = typeof day === 'string' ? day : todayYmd();
+    form.category.value = CATEGORIES[0].colorId; showSwatch();
     form.querySelector('.times').hidden = false;
     form.querySelector('.form-error').hidden = true;
     dialog.showModal();
@@ -1037,6 +1061,7 @@
     btn.disabled = true; btn.textContent = 'Saving…';
     call('addCalendarEvent', {
       calendarId: form.calendarId.value,
+      colorId: form.category.value,
       title: form.title.value,
       date: form.date.value,
       allDay: form.allDay.checked,
@@ -1789,6 +1814,9 @@
         grid.appendChild(cell);
       }
       bodyEl.appendChild(grid);
+      bodyEl.appendChild(el('div', { class: 'cp-legend' }, CATEGORIES.map(function (c) {
+        return el('span', {}, [el('span', { class: 'ev-dot', style: 'background:' + c.color }), c.name]);
+      })));
     }
 
     function renderDay(d) {
