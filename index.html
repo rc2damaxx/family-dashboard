@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="f506c20f8eeb">
+  <meta name="dash-build" content="cce24f7ea6d1">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -546,7 +546,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== 'f506c20f8eeb') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== 'cce24f7ea6d1') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -1723,7 +1723,8 @@
       });
       var next = document.getElementById('mp-next');
       next.textContent = money.allowanceCents
-        ? 'Next allowance: ' + usd(money.allowanceCents) + ' each on ' +
+        ? 'Next allowance: ' + usd(money.allowanceCents) + ' each' +
+          (money.extras || []).map(function (x) { return ', plus ' + usd(x.cents) + ' ' + x.note + ' for ' + x.kid; }).join('') + ' on ' +
           new Date(money.nextAllowance + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
         : '';
     }
