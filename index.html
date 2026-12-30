@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="bcab9fbafe9b">
+  <meta name="dash-build" content="b92daf2016ee">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -139,6 +139,12 @@
   .daily-dots i.on { background: var(--accent); }
   .daily-word { margin: 0 0 4px; font-size: 22px; }
   .daily-word span { font-size: 14px; font-style: italic; }
+  .daily-word-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 6px; }
+  .daily-word-row .daily-word { margin: 0; }
+  .daily-lang { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+  .daily-lang button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; min-height: 34px; padding: 0 14px; border-radius: 999px; cursor: pointer; }
+  .daily-lang button[aria-pressed="true"] { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .daily-translation { margin: 2px 0 0; font-size: 14px; }
   .daily-example { margin: 6px 0 0; font-size: 15px; font-style: italic; color: var(--muted); }
   .daily-by { margin: 6px 0 0; font-size: 14px; text-align: right; }
 
@@ -546,7 +552,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== 'bcab9fbafe9b') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== 'b92daf2016ee') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -826,6 +832,96 @@
     ["formidable", "adjective", "Impressive in strength or skill, and difficult to defeat.", "The defending state champions were a formidable opponent."],
     ["rhetoric", "noun", "The art of using language to persuade.", "Dr. King's speeches are studied as masterpieces of rhetoric."]
   ];
+  // Spanish words for learners (Spanish 1 and 2): word, kind, English meaning, Spanish sentence, English sentence.
+  var SPANISH_WORDS = [
+    ["la biblioteca", "noun", "library", "Estudio en la biblioteca después de la escuela.", "I study at the library after school."],
+    ["ayudar", "verb", "to help", "Ayudo a mi mamá en la cocina.", "I help my mom in the kitchen."],
+    ["la lluvia", "noun", "rain", "Me gusta el sonido de la lluvia.", "I like the sound of the rain."],
+    ["cansado", "adjective", "tired", "Mi hermano está cansado después del partido.", "My brother is tired after the game."],
+    ["el desayuno", "noun", "breakfast", "El desayuno es a las siete.", "Breakfast is at seven."],
+    ["siempre", "adverb", "always", "Mi perro siempre tiene hambre.", "My dog is always hungry."],
+    ["aprender", "verb", "to learn", "Quiero aprender español.", "I want to learn Spanish."],
+    ["la ventana", "noun", "window", "El gato duerme cerca de la ventana.", "The cat sleeps near the window."],
+    ["divertido", "adjective", "fun", "El juego es muy divertido.", "The game is a lot of fun."],
+    ["ayer", "adverb", "yesterday", "Ayer comimos pizza.", "Yesterday we ate pizza."],
+    ["el bosque", "noun", "forest", "Hay muchos árboles en el bosque.", "There are many trees in the forest."],
+    ["correr", "verb", "to run", "Los niños corren en el parque.", "The children run in the park."],
+    ["la tarea", "noun", "homework", "Tengo mucha tarea hoy.", "I have a lot of homework today."],
+    ["feliz", "adjective", "happy", "Estoy feliz porque es viernes.", "I'm happy because it's Friday."],
+    ["cocinar", "verb", "to cook", "Mi abuela cocina muy bien.", "My grandmother cooks very well."],
+    ["el pueblo", "noun", "town", "Vivimos en un pueblo pequeño.", "We live in a small town."],
+    ["temprano", "adverb", "early", "Me levanto temprano los lunes.", "I get up early on Mondays."],
+    ["la nieve", "noun", "snow", "La nieve es blanca y fría.", "The snow is white and cold."],
+    ["escuchar", "verb", "to listen to", "Escucho música en el autobús.", "I listen to music on the bus."],
+    ["fuerte", "adjective", "strong", "El caballo es grande y fuerte.", "The horse is big and strong."],
+    ["la cocina", "noun", "kitchen", "La mesa está en la cocina.", "The table is in the kitchen."],
+    ["viajar", "verb", "to travel", "Quiero viajar a México.", "I want to travel to Mexico."],
+    ["nunca", "adverb", "never", "Ella nunca llega tarde.", "She never arrives late."],
+    ["el regalo", "noun", "gift", "Tengo un regalo para mi amiga.", "I have a gift for my friend."],
+    ["barato", "adjective", "cheap, inexpensive", "Este libro es barato.", "This book is inexpensive."],
+    ["jugar", "verb", "to play (a game or sport)", "Jugamos al fútbol los sábados.", "We play soccer on Saturdays."],
+    ["la montaña", "noun", "mountain", "La montaña es muy alta.", "The mountain is very tall."],
+    ["mañana", "adverb", "tomorrow", "Mañana vamos a la playa.", "Tomorrow we are going to the beach."],
+    ["el río", "noun", "river", "Los niños nadan en el río.", "The children swim in the river."],
+    ["escribir", "verb", "to write", "Escribo una carta a mi abuelo.", "I'm writing a letter to my grandfather."],
+    ["hermoso", "adjective", "beautiful", "¡Qué día tan hermoso!", "What a beautiful day!"],
+    ["la cena", "noun", "dinner", "La cena está lista.", "Dinner is ready."],
+    ["buscar", "verb", "to look for", "Busco mis zapatos.", "I'm looking for my shoes."],
+    ["cerca", "adverb", "near, close by", "La escuela está cerca de mi casa.", "The school is near my house."],
+    ["el cumpleaños", "noun", "birthday", "Hoy es el cumpleaños de mi hermana.", "Today is my sister's birthday."],
+    ["ocupado", "adjective", "busy", "Mi papá está ocupado ahora.", "My dad is busy right now."],
+    ["dormir", "verb", "to sleep", "El bebé duerme mucho.", "The baby sleeps a lot."],
+    ["la estrella", "noun", "star", "Veo una estrella en el cielo.", "I see a star in the sky."],
+    ["comprar", "verb", "to buy", "Compramos fruta en el mercado.", "We buy fruit at the market."],
+    ["difícil", "adjective", "difficult, hard", "El examen fue difícil.", "The test was hard."],
+    ["el invierno", "noun", "winter", "Hace frío en el invierno.", "It's cold in the winter."],
+    ["caminar", "verb", "to walk", "Camino a la escuela con mis amigos.", "I walk to school with my friends."],
+    ["la llave", "noun", "key", "¿Dónde está la llave?", "Where is the key?"],
+    ["a veces", "phrase", "sometimes", "A veces leo antes de dormir.", "Sometimes I read before going to sleep."],
+    ["el amigo / la amiga", "noun", "friend", "Mi amiga vive en esta calle.", "My friend lives on this street."],
+    ["perder", "verb", "to lose", "No quiero perder mi teléfono.", "I don't want to lose my phone."],
+    ["amable", "adjective", "kind, friendly", "La maestra es muy amable.", "The teacher is very kind."],
+    ["la camisa", "noun", "shirt", "Llevo una camisa azul.", "I'm wearing a blue shirt."],
+    ["abrir", "verb", "to open", "¿Puedes abrir la puerta?", "Can you open the door?"],
+    ["el pájaro", "noun", "bird", "El pájaro canta por la mañana.", "The bird sings in the morning."],
+    ["lento", "adjective", "slow", "La tortuga es lenta.", "The turtle is slow."],
+    ["la calle", "noun", "street", "Hay muchos carros en la calle.", "There are many cars on the street."],
+    ["empezar", "verb", "to begin, to start", "La película empieza a las ocho.", "The movie starts at eight."],
+    ["juntos", "adjective", "together", "Cenamos juntos todos los días.", "We eat dinner together every day."],
+    ["el verano", "noun", "summer", "En el verano nadamos en el lago.", "In the summer we swim in the lake."],
+    ["recordar", "verb", "to remember", "No recuerdo su nombre.", "I don't remember his name."],
+    ["la iglesia", "noun", "church", "La iglesia está en el centro del pueblo.", "The church is in the center of town."],
+    ["nuevo", "adjective", "new", "Tengo una bicicleta nueva.", "I have a new bicycle."],
+    ["pedir", "verb", "to ask for, to order", "Siempre pido tacos en este restaurante.", "I always order tacos at this restaurant."],
+    ["el jardín", "noun", "garden, yard", "Los perros juegan en el jardín.", "The dogs play in the yard."],
+    ["enojado", "adjective", "angry", "¿Por qué estás enojado?", "Why are you angry?"],
+    ["la manzana", "noun", "apple", "Como una manzana todos los días.", "I eat an apple every day."],
+    ["enseñar", "verb", "to teach, to show", "El señor López enseña matemáticas.", "Mr. López teaches math."],
+    ["lejos", "adverb", "far away", "Mis primos viven lejos de aquí.", "My cousins live far from here."],
+    ["el partido", "noun", "game, match", "El partido es el sábado.", "The game is on Saturday."],
+    ["limpiar", "verb", "to clean", "Limpio mi cuarto los domingos.", "I clean my room on Sundays."],
+    ["valiente", "adjective", "brave", "La niña es muy valiente.", "The girl is very brave."],
+    ["la luna", "noun", "moon", "La luna está llena esta noche.", "The moon is full tonight."],
+    ["esperar", "verb", "to wait for, to hope", "Espero el autobús en la esquina.", "I wait for the bus on the corner."],
+    ["el queso", "noun", "cheese", "Quiero un sándwich de jamón y queso.", "I want a ham and cheese sandwich."],
+    ["olvidar", "verb", "to forget", "No olvides tu mochila.", "Don't forget your backpack."],
+    ["delicioso", "adjective", "delicious", "La sopa está deliciosa.", "The soup is delicious."],
+    ["la playa", "noun", "beach", "Vamos a la playa en julio.", "We're going to the beach in July."],
+    ["cantar", "verb", "to sing", "Me gusta cantar en el carro.", "I like to sing in the car."],
+    ["el sueño", "noun", "dream, sleepiness", "Anoche tuve un sueño muy raro.", "Last night I had a very strange dream."],
+    ["antes", "adverb", "before", "Lávate las manos antes de comer.", "Wash your hands before eating."],
+    ["ganar", "verb", "to win, to earn", "Nuestro equipo va a ganar.", "Our team is going to win."],
+    ["la lección", "noun", "lesson", "La lección de hoy es fácil.", "Today's lesson is easy."],
+    ["ruidoso", "adjective", "noisy, loud", "Mis vecinos son ruidosos.", "My neighbors are noisy."],
+    ["el puente", "noun", "bridge", "Cruzamos el puente en bicicleta.", "We cross the bridge by bicycle."],
+    ["preguntar", "verb", "to ask (a question)", "Voy a preguntarle a la profesora.", "I'm going to ask the teacher."],
+    ["la primavera", "noun", "spring (the season)", "Hay muchas flores en la primavera.", "There are many flowers in the spring."],
+    ["todavía", "adverb", "still, yet", "Todavía tengo hambre.", "I'm still hungry."],
+    ["crecer", "verb", "to grow", "Las plantas crecen con el sol.", "Plants grow with sunlight."],
+    ["el corazón", "noun", "heart", "Mi corazón late rápido cuando corro.", "My heart beats fast when I run."],
+    ["orgulloso", "adjective", "proud", "Estoy orgulloso de ti.", "I'm proud of you."],
+    ["la verdad", "noun", "truth", "Siempre digo la verdad.", "I always tell the truth."]
+  ];
   var QUOTES = [
     ["Slow and steady wins the race.", "Aesop"],
     ["A person's a person, no matter how small.", "Dr. Seuss, Horton Hears a Who!"],
@@ -866,10 +962,22 @@
     { title: 'Fact of the day', list: function () { return FACTS; }, show: function (item, box) {
       box.appendChild(el('p', { class: 'fact', text: item }));
     } },
-    { title: 'Word of the day', list: function () { return WORDS; }, show: function (w, box) {
-      box.appendChild(el('p', { class: 'daily-word' }, [el('b', { text: w[0] }), el('span', { class: 'muted', text: ' ' + w[1] })]));
+    { title: 'Word of the day', list: function () { return dailyLang === 'es' ? SPANISH_WORDS : WORDS; }, show: function (w, box) {
+      var es = dailyLang === 'es';
+      var toggle = el('div', { class: 'daily-lang', role: 'group', 'aria-label': 'Language' }, [['en', 'English'], ['es', 'Espa\u00F1ol']].map(function (l) {
+        var b = el('button', { type: 'button', lang: l[0], 'aria-pressed': String(dailyLang === l[0]), text: l[1] });
+        b.addEventListener('click', function () {
+          if (dailyLang === l[0]) return;
+          dailyLang = l[0]; box.innerHTML = ''; renderFact(null, box);
+          box.querySelector('.daily-lang [aria-pressed="true"]').focus({ preventScroll: true });
+        });
+        return b;
+      }));
+      box.appendChild(el('div', { class: 'daily-word-row' }, [
+        el('p', { class: 'daily-word' }, [el('b', { lang: dailyLang, text: w[0] }), el('span', { class: 'muted', text: ' ' + w[1] })]), toggle]));
       box.appendChild(el('p', { class: 'fact', text: w[2] }));
-      box.appendChild(el('p', { class: 'daily-example', text: '\u201C' + w[3] + '\u201D' }));
+      box.appendChild(el('p', { class: 'daily-example', lang: dailyLang, text: '\u201C' + w[3] + '\u201D' }));
+      if (es) box.appendChild(el('p', { class: 'daily-translation muted', text: w[4] }));
     } },
     { title: 'Quote of the day', list: function () { return QUOTES; }, show: function (q, box) {
       box.appendChild(el('p', { class: 'fact daily-quote', text: '\u201C' + q[0] + '\u201D' }));
@@ -877,6 +985,7 @@
     } }
   ];
   var dailySlide = 0;
+  var dailyLang = 'en';  // Word of the day language; back to English when the page reloads overnight.
   function dayNumber() {
     var now = new Date();
     return Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 0, 1)) / 864e5);
