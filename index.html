@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="b92daf2016ee">
+  <meta name="dash-build" content="1a1aa64e3fad">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -552,7 +552,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== 'b92daf2016ee') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== '1a1aa64e3fad') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -642,327 +642,39 @@
   }
 
   // Kid-friendly facts; one per day, same for everyone, cycling through the list.
-  var FACTS = [
-      "Octopuses have three hearts and blue blood.",
-      "A day on Venus is longer than a whole year on Venus.",
-      "Honey never spoils. Archaeologists have found edible honey in ancient Egyptian tombs.",
-      "A group of flamingos is called a flamboyance.",
-      "Sea otters hold hands while they sleep so they don't drift apart.",
-      "Bananas are berries, but strawberries are not.",
-      "Your nose can remember about 50,000 different smells.",
-      "A bolt of lightning is about five times hotter than the surface of the Sun.",
-      "Butterflies taste with their feet.",
-      "The Eiffel Tower can grow about 6 inches taller in summer because metal expands in the heat.",
-      "Cows have best friends and get stressed when they are separated.",
-      "There are more trees on Earth than stars in the Milky Way.",
-      "A snail can sleep for up to three years.",
-      "Sharks were around before trees existed.",
-      "Koalas sleep up to 22 hours a day.",
-      "The heart of a blue whale is about the size of a small car.",
-      "Wombat poop is shaped like little cubes.",
-      "An ostrich's eye is bigger than its brain.",
-      "Hummingbirds are the only birds that can fly backwards.",
-      "Jupiter is so big that all the other planets could fit inside it.",
-      "A shrimp's heart is in its head.",
-      "Polar bears have black skin under their white fur.",
-      "Penguins propose to their mates with a pebble.",
-      "Your bones are about five times stronger than steel of the same weight.",
-      "Starfish don't have brains.",
-      "The longest hiccuping spree lasted 68 years.",
-      "Cats spend about two-thirds of their lives asleep.",
-      "Some turtles can breathe through their bottoms.",
-      "A cloud can weigh more than a million pounds.",
-      "The moon has moonquakes.",
-      "Giraffes have the same number of neck bones as people: seven.",
-      "Dolphins give each other names using special whistles.",
-      "Frogs drink water through their skin.",
-      "A baby kangaroo is about the size of a jelly bean when it's born.",
-      "Elephants are the only mammals that can't jump.",
-      "There's enough water in Lake Superior to cover all of North and South America in a foot of water.",
-      "Owls can turn their heads about 270 degrees.",
-      "Saturn would float if you could find a bathtub big enough.",
-      "The fingerprints of a koala are almost identical to a human's.",
-      "A hippo's sweat is red and works like sunscreen.",
-      "Snowflakes almost always have six sides.",
-      "The tongue of a blue whale weighs as much as an elephant.",
-      "Rabbits' teeth never stop growing.",
-      "A day on Mars is just 37 minutes longer than a day on Earth.",
-      "Bees can recognize human faces.",
-      "Crocodiles can't stick out their tongues.",
-      "Horses can sleep standing up.",
-      "The Great Wall of China is over 13,000 miles long.",
-      "Sloths can hold their breath longer than dolphins, up to 40 minutes.",
-      "Ants don't have lungs. They breathe through tiny holes in their bodies.",
-      "The fastest land animal, the cheetah, can go from 0 to 60 mph in about 3 seconds.",
-      "Spiders aren't insects. They have eight legs, and insects have six.",
-      "Earth is the only planet not named after a god.",
-      "A newborn panda is smaller than a mouse.",
-      "Goats have rectangle-shaped pupils.",
-      "The Sahara Desert has snowed a few times.",
-      "A group of owls is called a parliament.",
-      "Your stomach makes a new layer of lining every few days so it doesn't digest itself.",
-      "Some fish can climb trees, like the mudskipper.",
-      "Squirrels plant thousands of trees by forgetting where they buried their nuts.",
-      "Bats are the only mammals that can truly fly.",
-      "A lightning bolt can heat the air around it to about 50,000 degrees Fahrenheit.",
-      "Male seahorses carry the babies.",
-      "The Moon is slowly drifting away from Earth, about 1.5 inches a year.",
-      "Zebras' stripes are as unique as fingerprints.",
-      "Camels have three eyelids to protect their eyes from sand.",
-      "A woodpecker can peck up to 20 times a second.",
-      "Dogs' noses are wet to help them absorb scent.",
-      "Peanuts aren't nuts. They're legumes, like beans and peas.",
-      "There are more possible ways to shuffle a deck of cards than there are atoms on Earth.",
-      "The Statue of Liberty was originally a shiny copper color before turning green.",
-      "Gorillas can catch human colds.",
-      "The smallest bone in your body is in your ear.",
-      "Light from the Sun takes about 8 minutes to reach Earth.",
-      "An adult human has 206 bones, but babies are born with about 300.",
-      "Some frogs can freeze solid in winter and thaw out alive in spring.",
-      "Slugs have four noses.",
-      "Rainbows are actually full circles. We usually only see half from the ground.",
-      "Tigers have striped skin, not just striped fur.",
-      "Lobsters taste with their legs.",
-      "The Pacific Ocean is wider than the Moon.",
-      "Dragonflies have been around for over 300 million years.",
-      "Antarctica is the largest desert in the world.",
-      "A caterpillar has about 4,000 muscles. People have about 600.",
-      "Flamingos are pink because of the shrimp and algae they eat.",
-      "Turtles have been on Earth since the time of the dinosaurs.",
-      "Dogs can understand about 150 words.",
-      "Earth spins at about 1,000 miles per hour at the equator.",
-      "Clouds look white because they scatter all colors of sunlight.",
-      "Platypuses glow blue-green under ultraviolet light.",
-      "Neptune has winds faster than the speed of sound on Earth.",
-      "A single strand of spider silk is stronger than steel of the same thickness.",
-      "Pineapples take about two years to grow."
-  ];
-
-  // English words: about 7th to 9th grade level (ages 12-14).
-  var WORDS = [
-    ["ambiguous", "adjective", "Having more than one possible meaning; unclear.", "The movie's ambiguous ending left everyone arguing about what really happened."],
-    ["meticulous", "adjective", "Extremely careful about small details.", "She kept meticulous notes during every step of the experiment."],
-    ["advocate", "verb", "To publicly support a person, cause or idea.", "Students advocated for a longer lunch period at the board meeting."],
-    ["plausible", "adjective", "Reasonable enough to be true.", "\"The dog ate it\" is not a plausible excuse for missing online homework."],
-    ["inevitable", "adjective", "Certain to happen; impossible to avoid.", "After three days of heavy rain, some flooding was inevitable."],
-    ["skeptical", "adjective", "Doubtful that something is true until there is proof.", "He was skeptical of the ad that promised perfect grades in a week."],
-    ["scrutinize", "verb", "To examine something very closely and critically.", "The referee scrutinized the replay before making the call."],
-    ["concise", "adjective", "Saying a lot in just a few words.", "Her concise summary covered the whole chapter in two sentences."],
-    ["empathy", "noun", "The ability to understand and share another person's feelings.", "Reading stories about other people's lives can build empathy."],
-    ["arduous", "adjective", "Very difficult and tiring.", "The arduous hike took nine hours and crossed two mountain passes."],
-    ["contradict", "verb", "To say or show the opposite of something.", "The new evidence contradicted the witness's story."],
-    ["novice", "noun", "A person who is new to a skill or activity.", "Even a novice can learn three guitar chords in an afternoon."],
-    ["benevolent", "adjective", "Kind and wanting to do good for others.", "A benevolent neighbor paid for the team's new uniforms."],
-    ["elaborate", "verb", "To explain something in more detail.", "The teacher asked him to elaborate on his one-word answer."],
-    ["obsolete", "adjective", "No longer used because something newer has replaced it.", "Streaming has made most video rental stores obsolete."],
-    ["tenacious", "adjective", "Refusing to let go or give up.", "The tenacious defender never let the other team take an easy shot."],
-    ["infer", "verb", "To reach a conclusion from evidence and reasoning.", "From the muddy paw prints, we inferred that the dog had been outside."],
-    ["volatile", "adjective", "Likely to change suddenly, often for the worse.", "Mountain weather is volatile, so pack a jacket even on a sunny day."],
-    ["pragmatic", "adjective", "Focused on what works in real life rather than on ideas alone.", "Taking the bus was the pragmatic choice, since parking cost more than the tickets."],
-    ["eloquent", "adjective", "Able to express ideas clearly and powerfully.", "Her eloquent speech persuaded the whole room."],
-    ["diligent", "adjective", "Working steadily and with care.", "Diligent practice turned a shaky first chair into a confident soloist."],
-    ["paradox", "noun", "A statement that seems to contradict itself but may still be true.", "\"The more you learn, the more you realize you don't know\" is a paradox."],
-    ["mitigate", "verb", "To make something less harmful or severe.", "Planting trees along the river helped mitigate the erosion."],
-    ["candid", "adjective", "Honest and direct, even when the truth is uncomfortable.", "I asked for a candid opinion of my essay, and I got one."],
-    ["prevalent", "adjective", "Common or widespread in a certain place or time.", "Colds are more prevalent in winter, when people gather indoors."],
-    ["exacerbate", "verb", "To make a bad situation worse.", "Scratching a mosquito bite only exacerbates the itch."],
-    ["nostalgia", "noun", "A warm, slightly sad longing for the past.", "The old cartoon filled my parents with nostalgia."],
-    ["impartial", "adjective", "Fair and not favoring either side.", "A judge has to stay impartial, even in a case that stirs up strong feelings."],
-    ["catalyst", "noun", "Something that causes a change or speeds it up.", "One student's letter was the catalyst for the new recycling program."],
-    ["superficial", "adjective", "Only on the surface; not deep or thorough.", "The scratch looked awful, but it was superficial."],
-    ["reluctant", "adjective", "Unwilling or hesitant to do something.", "He was reluctant to audition, but he ended up with the lead role."],
-    ["corroborate", "verb", "To support a statement with additional evidence.", "Security footage corroborated her version of events."],
-    ["ominous", "adjective", "Suggesting that something bad is about to happen.", "Ominous clouds gathered just as the picnic began."],
-    ["frugal", "adjective", "Careful about spending money or using resources.", "Being frugal all year let them afford the trip."],
-    ["hypothesis", "noun", "A possible explanation that can be tested.", "Our hypothesis was that plants grow faster with music, but the data disagreed."],
-    ["coerce", "verb", "To force someone to act by using threats or pressure.", "A promise doesn't count if someone was coerced into making it."],
-    ["innate", "adjective", "Present from birth rather than learned.", "Sea turtles have an innate sense of direction."],
-    ["melancholy", "noun", "A quiet, lasting sadness.", "A feeling of melancholy settled over the camp on the last night."],
-    ["conspicuous", "adjective", "Easy to notice; standing out.", "His neon orange hat was conspicuous in the crowd."],
-    ["deliberate", "adjective", "Done on purpose or after careful thought.", "Leaving the last page blank was a deliberate choice by the author."],
-    ["hinder", "verb", "To slow something down or make it more difficult.", "Thick fog hindered the search for the missing boat."],
-    ["integrity", "noun", "Honesty and strong moral principles, even when no one is watching.", "She showed integrity by reporting the scoring mistake that had helped her win."],
-    ["lucrative", "adjective", "Making a lot of money.", "Mowing lawns turned into a surprisingly lucrative summer job."],
-    ["erratic", "adjective", "Unpredictable and irregular.", "The drone's erratic flight ended in a tree."],
-    ["refute", "verb", "To prove that something is wrong.", "Photos from space easily refute the idea that Earth is flat."],
-    ["abundant", "adjective", "Existing in large amounts; more than enough.", "Wild blackberries are abundant along the trail in July."],
-    ["complacent", "adjective", "So satisfied with how things are that you stop trying to improve.", "The champions grew complacent and lost to the last-place team."],
-    ["vindicate", "verb", "To clear someone of blame, or prove that they were right.", "The test results vindicated the scientist everyone had doubted."],
-    ["ephemeral", "adjective", "Lasting only a very short time.", "Cherry blossoms are ephemeral, gone within a week or two."],
-    ["ubiquitous", "adjective", "Seeming to be everywhere at once.", "Smartphones have become ubiquitous in less than twenty years."],
-    ["adversity", "noun", "Difficulty or hardship.", "The team became closer by facing adversity together."],
-    ["profound", "adjective", "Very deep in meaning, knowledge or effect.", "One good teacher can have a profound influence on a student's life."],
-    ["alleviate", "verb", "To make pain or a problem easier to bear.", "Ice helped alleviate the swelling in her ankle."],
-    ["arbitrary", "adjective", "Based on chance or personal whim instead of a good reason.", "The rule seemed arbitrary because no one could explain it."],
-    ["zealous", "adjective", "Full of intense energy and devotion to something.", "The zealous fans camped outside overnight for tickets."],
-    ["synthesize", "verb", "To combine separate ideas or parts into something new.", "A good research paper synthesizes information from several sources."],
-    ["gregarious", "adjective", "Fond of being with other people; sociable.", "My gregarious uncle makes friends in every checkout line."],
-    ["nuance", "noun", "A small but important difference in meaning, tone or feeling.", "Text messages often lose the nuance of a spoken conversation."],
-    ["precarious", "adjective", "Unstable and likely to fall or fail.", "The books stood in a precarious stack at the edge of the desk."],
-    ["emulate", "verb", "To try to equal someone by copying what they do well.", "Young players emulate the moves of their favorite athletes."],
-    ["autonomy", "noun", "The freedom to make your own decisions.", "Teenagers usually want more autonomy as they get older."],
-    ["lethargic", "adjective", "Slow, sleepy and lacking energy.", "Everyone felt lethargic after the huge holiday dinner."],
-    ["discrepancy", "noun", "A difference between things that should match.", "There was a discrepancy between the receipt and the price on the shelf."],
-    ["stoic", "adjective", "Staying calm without complaining or showing emotion.", "He was stoic while the doctor set his broken wrist."],
-    ["feasible", "adjective", "Possible to do with the time and resources available.", "Building a treehouse in one day wasn't feasible, so they planned for a weekend."],
-    ["reconcile", "verb", "To become friendly again, or to make two ideas fit together.", "The brothers reconciled after weeks of not speaking."],
-    ["futile", "adjective", "Having no chance of success; pointless.", "Raking leaves in a windstorm is futile."],
-    ["altruism", "noun", "Caring about others without expecting anything back.", "Donating a kidney to a stranger is a remarkable act of altruism."],
-    ["enigma", "noun", "A person or thing that is mysterious and hard to understand.", "How the giant stones were moved remains an enigma."],
-    ["persistent", "adjective", "Continuing firmly in spite of difficulty.", "Her persistent questions finally got a real answer."],
-    ["relinquish", "verb", "To give up control or possession of something.", "He reluctantly relinquished the front seat to his sister."],
-    ["verbose", "adjective", "Using more words than needed.", "The verbose instructions took longer to read than the game took to play."],
-    ["subtle", "adjective", "Not obvious; hard to notice or describe.", "There's a subtle hint of cinnamon in the chili."],
-    ["revere", "verb", "To feel deep respect and admiration for someone.", "Musicians around the world revere Beethoven."],
-    ["dilemma", "noun", "A hard choice between two options, often both unpleasant.", "Her dilemma was whether to tell the truth or protect her friend."],
-    ["spontaneous", "adjective", "Happening without planning.", "A spontaneous road trip turned out to be the best day of the summer."],
-    ["bolster", "verb", "To support something or make it stronger.", "Statistics and quotes will bolster your argument."],
-    ["hubris", "noun", "Too much pride, often leading to a downfall.", "In Greek myths, hubris usually ends badly for the hero."],
-    ["indifferent", "adjective", "Having no interest or strong feeling either way.", "Cats can seem indifferent until you open a can of food."],
-    ["fluctuate", "verb", "To keep rising and falling or changing.", "Gas prices fluctuate from week to week."],
-    ["perceptive", "adjective", "Quick to notice and understand things others miss.", "It was perceptive of you to see that she was upset."],
-    ["unprecedented", "adjective", "Never having happened before.", "The storm dropped an unprecedented amount of snow on the town."],
-    ["allude", "verb", "To mention something indirectly.", "He alluded to a surprise but refused to give details."],
-    ["animosity", "noun", "Strong dislike or hostility.", "Despite the rivalry, there was no animosity between the two teams."],
-    ["exemplary", "adjective", "So good that others should follow the example.", "She received an award for exemplary service to the community."],
-    ["procrastinate", "verb", "To put off doing something you should do now.", "If you procrastinate all month, the project will take all night."],
-    ["tentative", "adjective", "Not certain or final; hesitant.", "We made tentative plans to go hiking if the weather holds."],
-    ["disparity", "noun", "A noticeable and often unfair difference.", "The report described a disparity in funding between the two schools."],
-    ["cynical", "adjective", "Believing that people act only out of selfishness.", "It's easy to become cynical after watching too many political ads."],
-    ["formidable", "adjective", "Impressive in strength or skill, and difficult to defeat.", "The defending state champions were a formidable opponent."],
-    ["rhetoric", "noun", "The art of using language to persuade.", "Dr. King's speeches are studied as masterpieces of rhetoric."]
-  ];
-  // Spanish words for learners (Spanish 1 and 2): word, kind, English meaning, Spanish sentence, English sentence.
-  var SPANISH_WORDS = [
-    ["la biblioteca", "noun", "library", "Estudio en la biblioteca después de la escuela.", "I study at the library after school."],
-    ["ayudar", "verb", "to help", "Ayudo a mi mamá en la cocina.", "I help my mom in the kitchen."],
-    ["la lluvia", "noun", "rain", "Me gusta el sonido de la lluvia.", "I like the sound of the rain."],
-    ["cansado", "adjective", "tired", "Mi hermano está cansado después del partido.", "My brother is tired after the game."],
-    ["el desayuno", "noun", "breakfast", "El desayuno es a las siete.", "Breakfast is at seven."],
-    ["siempre", "adverb", "always", "Mi perro siempre tiene hambre.", "My dog is always hungry."],
-    ["aprender", "verb", "to learn", "Quiero aprender español.", "I want to learn Spanish."],
-    ["la ventana", "noun", "window", "El gato duerme cerca de la ventana.", "The cat sleeps near the window."],
-    ["divertido", "adjective", "fun", "El juego es muy divertido.", "The game is a lot of fun."],
-    ["ayer", "adverb", "yesterday", "Ayer comimos pizza.", "Yesterday we ate pizza."],
-    ["el bosque", "noun", "forest", "Hay muchos árboles en el bosque.", "There are many trees in the forest."],
-    ["correr", "verb", "to run", "Los niños corren en el parque.", "The children run in the park."],
-    ["la tarea", "noun", "homework", "Tengo mucha tarea hoy.", "I have a lot of homework today."],
-    ["feliz", "adjective", "happy", "Estoy feliz porque es viernes.", "I'm happy because it's Friday."],
-    ["cocinar", "verb", "to cook", "Mi abuela cocina muy bien.", "My grandmother cooks very well."],
-    ["el pueblo", "noun", "town", "Vivimos en un pueblo pequeño.", "We live in a small town."],
-    ["temprano", "adverb", "early", "Me levanto temprano los lunes.", "I get up early on Mondays."],
-    ["la nieve", "noun", "snow", "La nieve es blanca y fría.", "The snow is white and cold."],
-    ["escuchar", "verb", "to listen to", "Escucho música en el autobús.", "I listen to music on the bus."],
-    ["fuerte", "adjective", "strong", "El caballo es grande y fuerte.", "The horse is big and strong."],
-    ["la cocina", "noun", "kitchen", "La mesa está en la cocina.", "The table is in the kitchen."],
-    ["viajar", "verb", "to travel", "Quiero viajar a México.", "I want to travel to Mexico."],
-    ["nunca", "adverb", "never", "Ella nunca llega tarde.", "She never arrives late."],
-    ["el regalo", "noun", "gift", "Tengo un regalo para mi amiga.", "I have a gift for my friend."],
-    ["barato", "adjective", "cheap, inexpensive", "Este libro es barato.", "This book is inexpensive."],
-    ["jugar", "verb", "to play (a game or sport)", "Jugamos al fútbol los sábados.", "We play soccer on Saturdays."],
-    ["la montaña", "noun", "mountain", "La montaña es muy alta.", "The mountain is very tall."],
-    ["mañana", "adverb", "tomorrow", "Mañana vamos a la playa.", "Tomorrow we are going to the beach."],
-    ["el río", "noun", "river", "Los niños nadan en el río.", "The children swim in the river."],
-    ["escribir", "verb", "to write", "Escribo una carta a mi abuelo.", "I'm writing a letter to my grandfather."],
-    ["hermoso", "adjective", "beautiful", "¡Qué día tan hermoso!", "What a beautiful day!"],
-    ["la cena", "noun", "dinner", "La cena está lista.", "Dinner is ready."],
-    ["buscar", "verb", "to look for", "Busco mis zapatos.", "I'm looking for my shoes."],
-    ["cerca", "adverb", "near, close by", "La escuela está cerca de mi casa.", "The school is near my house."],
-    ["el cumpleaños", "noun", "birthday", "Hoy es el cumpleaños de mi hermana.", "Today is my sister's birthday."],
-    ["ocupado", "adjective", "busy", "Mi papá está ocupado ahora.", "My dad is busy right now."],
-    ["dormir", "verb", "to sleep", "El bebé duerme mucho.", "The baby sleeps a lot."],
-    ["la estrella", "noun", "star", "Veo una estrella en el cielo.", "I see a star in the sky."],
-    ["comprar", "verb", "to buy", "Compramos fruta en el mercado.", "We buy fruit at the market."],
-    ["difícil", "adjective", "difficult, hard", "El examen fue difícil.", "The test was hard."],
-    ["el invierno", "noun", "winter", "Hace frío en el invierno.", "It's cold in the winter."],
-    ["caminar", "verb", "to walk", "Camino a la escuela con mis amigos.", "I walk to school with my friends."],
-    ["la llave", "noun", "key", "¿Dónde está la llave?", "Where is the key?"],
-    ["a veces", "phrase", "sometimes", "A veces leo antes de dormir.", "Sometimes I read before going to sleep."],
-    ["el amigo / la amiga", "noun", "friend", "Mi amiga vive en esta calle.", "My friend lives on this street."],
-    ["perder", "verb", "to lose", "No quiero perder mi teléfono.", "I don't want to lose my phone."],
-    ["amable", "adjective", "kind, friendly", "La maestra es muy amable.", "The teacher is very kind."],
-    ["la camisa", "noun", "shirt", "Llevo una camisa azul.", "I'm wearing a blue shirt."],
-    ["abrir", "verb", "to open", "¿Puedes abrir la puerta?", "Can you open the door?"],
-    ["el pájaro", "noun", "bird", "El pájaro canta por la mañana.", "The bird sings in the morning."],
-    ["lento", "adjective", "slow", "La tortuga es lenta.", "The turtle is slow."],
-    ["la calle", "noun", "street", "Hay muchos carros en la calle.", "There are many cars on the street."],
-    ["empezar", "verb", "to begin, to start", "La película empieza a las ocho.", "The movie starts at eight."],
-    ["juntos", "adjective", "together", "Cenamos juntos todos los días.", "We eat dinner together every day."],
-    ["el verano", "noun", "summer", "En el verano nadamos en el lago.", "In the summer we swim in the lake."],
-    ["recordar", "verb", "to remember", "No recuerdo su nombre.", "I don't remember his name."],
-    ["la iglesia", "noun", "church", "La iglesia está en el centro del pueblo.", "The church is in the center of town."],
-    ["nuevo", "adjective", "new", "Tengo una bicicleta nueva.", "I have a new bicycle."],
-    ["pedir", "verb", "to ask for, to order", "Siempre pido tacos en este restaurante.", "I always order tacos at this restaurant."],
-    ["el jardín", "noun", "garden, yard", "Los perros juegan en el jardín.", "The dogs play in the yard."],
-    ["enojado", "adjective", "angry", "¿Por qué estás enojado?", "Why are you angry?"],
-    ["la manzana", "noun", "apple", "Como una manzana todos los días.", "I eat an apple every day."],
-    ["enseñar", "verb", "to teach, to show", "El señor López enseña matemáticas.", "Mr. López teaches math."],
-    ["lejos", "adverb", "far away", "Mis primos viven lejos de aquí.", "My cousins live far from here."],
-    ["el partido", "noun", "game, match", "El partido es el sábado.", "The game is on Saturday."],
-    ["limpiar", "verb", "to clean", "Limpio mi cuarto los domingos.", "I clean my room on Sundays."],
-    ["valiente", "adjective", "brave", "La niña es muy valiente.", "The girl is very brave."],
-    ["la luna", "noun", "moon", "La luna está llena esta noche.", "The moon is full tonight."],
-    ["esperar", "verb", "to wait for, to hope", "Espero el autobús en la esquina.", "I wait for the bus on the corner."],
-    ["el queso", "noun", "cheese", "Quiero un sándwich de jamón y queso.", "I want a ham and cheese sandwich."],
-    ["olvidar", "verb", "to forget", "No olvides tu mochila.", "Don't forget your backpack."],
-    ["delicioso", "adjective", "delicious", "La sopa está deliciosa.", "The soup is delicious."],
-    ["la playa", "noun", "beach", "Vamos a la playa en julio.", "We're going to the beach in July."],
-    ["cantar", "verb", "to sing", "Me gusta cantar en el carro.", "I like to sing in the car."],
-    ["el sueño", "noun", "dream, sleepiness", "Anoche tuve un sueño muy raro.", "Last night I had a very strange dream."],
-    ["antes", "adverb", "before", "Lávate las manos antes de comer.", "Wash your hands before eating."],
-    ["ganar", "verb", "to win, to earn", "Nuestro equipo va a ganar.", "Our team is going to win."],
-    ["la lección", "noun", "lesson", "La lección de hoy es fácil.", "Today's lesson is easy."],
-    ["ruidoso", "adjective", "noisy, loud", "Mis vecinos son ruidosos.", "My neighbors are noisy."],
-    ["el puente", "noun", "bridge", "Cruzamos el puente en bicicleta.", "We cross the bridge by bicycle."],
-    ["preguntar", "verb", "to ask (a question)", "Voy a preguntarle a la profesora.", "I'm going to ask the teacher."],
-    ["la primavera", "noun", "spring (the season)", "Hay muchas flores en la primavera.", "There are many flowers in the spring."],
-    ["todavía", "adverb", "still, yet", "Todavía tengo hambre.", "I'm still hungry."],
-    ["crecer", "verb", "to grow", "Las plantas crecen con el sol.", "Plants grow with sunlight."],
-    ["el corazón", "noun", "heart", "Mi corazón late rápido cuando corro.", "My heart beats fast when I run."],
-    ["orgulloso", "adjective", "proud", "Estoy orgulloso de ti.", "I'm proud of you."],
-    ["la verdad", "noun", "truth", "Siempre digo la verdad.", "I always tell the truth."]
-  ];
-  var QUOTES = [
-    ["Slow and steady wins the race.", "Aesop"],
-    ["A person's a person, no matter how small.", "Dr. Seuss, Horton Hears a Who!"],
-    ["Today you are You, that is truer than true. There is no one alive who is Youer than You.", "Dr. Seuss"],
-    ["The more that you read, the more things you will know. The more that you learn, the more places you'll go.", "Dr. Seuss"],
-    ["Unless someone like you cares a whole awful lot, nothing is going to get better. It's not.", "Dr. Seuss, The Lorax"],
-    ["Imagination is more important than knowledge.", "Albert Einstein"],
-    ["Life is like riding a bicycle. To keep your balance, you must keep moving.", "Albert Einstein"],
-    ["Alone we can do so little; together we can do so much.", "Helen Keller"],
-    ["Keep your face to the sunshine and you cannot see a shadow.", "Helen Keller"],
-    ["The only way to have a friend is to be one.", "Ralph Waldo Emerson"],
-    ["Do what you can, with what you have, where you are.", "Theodore Roosevelt"],
-    ["That's one small step for man, one giant leap for mankind.", "Neil Armstrong"],
-    ["Try to be a rainbow in someone's cloud.", "Maya Angelou"],
-    ["You can't use up creativity. The more you use, the more you have.", "Maya Angelou"],
-    ["I am not afraid of storms, for I am learning how to sail my ship.", "Louisa May Alcott, Little Women"],
-    ["Second star to the right, and straight on till morning.", "J. M. Barrie, Peter Pan"],
-    ["Not all those who wander are lost.", "J. R. R. Tolkien"],
-    ["Hope is the thing with feathers.", "Emily Dickinson"],
-    ["No one is useless in this world who lightens the burdens of another.", "Charles Dickens"],
-    ["Well done is better than well said.", "Benjamin Franklin"],
-    ["The journey of a thousand miles begins with one step.", "Lao Tzu"],
-    ["Fall seven times, stand up eight.", "Japanese proverb"],
-    ["If you want to go fast, go alone. If you want to go far, go together.", "African proverb"],
-    ["Many hands make light work.", "Proverb"],
-    ["Do. Or do not. There is no try.", "Yoda, The Empire Strikes Back"],
-    ["It's kind of fun to do the impossible.", "Walt Disney"],
-    ["Curiosity is the wick in the candle of learning.", "William Arthur Ward"],
-    ["Learning never exhausts the mind.", "Leonardo da Vinci"],
-    ["Wonder is the beginning of wisdom.", "Socrates"],
-    ["It is not the mountain we conquer, but ourselves.", "Edmund Hillary"],
-    ["No act of kindness, no matter how small, is ever wasted.", "Aesop"],
-    ["Kind words can be short and easy to speak, but their echoes are truly endless.", "Mother Teresa"]
-  ];
+  // Facts, words and quotes live in daily.json next to the page, so new ones can be added without
+  // touching the page. Each list has a start date and shows one entry a day in order, so nothing
+  // repeats. New entries only ever go on the end. Every screen shows the same entry on the same day.
+  var dailyData = null, dailyLoading = false;
+  try { dailyData = JSON.parse(localStorage.getItem('dashDaily')); } catch (e) {}
+  function loadDaily(body) {
+    if (dailyLoading) return;
+    dailyLoading = true;
+    fetch('daily.json?d=' + dayNumber()).then(function (r) {
+      if (!r.ok) throw new Error('daily.json ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      dailyData = j;
+      try { localStorage.setItem('dashDaily', JSON.stringify(j)); } catch (e) {}
+      body.innerHTML = ''; renderFact(null, body);
+    }).catch(function () {
+      dailyLoading = false;  // Keep showing the saved copy; the next redraw tries again.
+      if (!dailyData) body.innerHTML = '<p class="muted">Could not load today\u2019s fact, word and quote.</p>';
+    });
+  }
+  function dailyItem(key) {
+    var list = dailyData[key], p = list.start.split('-');
+    var n = dayNumber() - dayNumber(new Date(+p[0], p[1] - 1, +p[2]));
+    // Only if the list ever runs out does it go back to the oldest entry.
+    return list.items[Math.max(0, n) % list.items.length];
+  }
 
   // Fact, word and quote of the day: one card, left/right arrows (or swipe) to cycle.
   var DAILY = [
-    { title: 'Fact of the day', list: function () { return FACTS; }, show: function (item, box) {
+    { title: 'Fact of the day', list: function () { return 'facts'; }, show: function (item, box) {
       box.appendChild(el('p', { class: 'fact', text: item }));
     } },
-    { title: 'Word of the day', list: function () { return dailyLang === 'es' ? SPANISH_WORDS : WORDS; }, show: function (w, box) {
+    { title: 'Word of the day', list: function () { return dailyLang === 'es' ? 'spanish' : 'words'; }, show: function (w, box) {
       var es = dailyLang === 'es';
       var toggle = el('div', { class: 'daily-lang', role: 'group', 'aria-label': 'Language' }, [['en', 'English'], ['es', 'Espa\u00F1ol']].map(function (l) {
         var b = el('button', { type: 'button', lang: l[0], 'aria-pressed': String(dailyLang === l[0]), text: l[1] });
@@ -979,15 +691,15 @@
       box.appendChild(el('p', { class: 'daily-example', lang: dailyLang, text: '\u201C' + w[3] + '\u201D' }));
       if (es) box.appendChild(el('p', { class: 'daily-translation muted', text: w[4] }));
     } },
-    { title: 'Quote of the day', list: function () { return QUOTES; }, show: function (q, box) {
+    { title: 'Quote of the day', list: function () { return 'quotes'; }, show: function (q, box) {
       box.appendChild(el('p', { class: 'fact daily-quote', text: '\u201C' + q[0] + '\u201D' }));
       box.appendChild(el('p', { class: 'daily-by muted', text: '\u2014 ' + q[1] }));
     } }
   ];
   var dailySlide = 0;
   var dailyLang = 'en';  // Word of the day language; back to English when the page reloads overnight.
-  function dayNumber() {
-    var now = new Date();
+  function dayNumber(date) {
+    var now = date || new Date();
     return Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 0, 1)) / 864e5);
   }
   function renderFact(d, body) {
@@ -1011,10 +723,11 @@
         if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
       });
     }
-    var slide = DAILY[dailySlide], list = slide.list(), n = dayNumber();
+    var slide = DAILY[dailySlide];
     title.textContent = slide.title;
     head.querySelector('.daily-dots').innerHTML = DAILY.map(function (s, i) { return '<i' + (i === dailySlide ? ' class="on"' : '') + '></i>'; }).join('');
-    slide.show(list[((n % list.length) + list.length) % list.length], body);
+    loadDaily(body);
+    if (dailyData) slide.show(dailyItem(slide.list()), body);
   }
 
   function renderWeather(d, body) {
