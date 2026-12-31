@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0f1115">
   <meta name="robots" content="noindex">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="dash-build" content="1a1aa64e3fad">
+  <meta name="dash-build" content="343f53eeda87">
   <title>Family Dashboard</title>
 <style>
   :root {
@@ -185,7 +185,6 @@
   .ev-title { min-width: 0; }
   .ev-where { font-size: 13px; color: var(--muted); }
   .ev-dot { width: 10px; height: 10px; border-radius: 5px; }
-  .ev.past { opacity: .5; }
   .cal-more { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px;
     padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
   .cal-more:active { transform: scale(.98); }
@@ -552,7 +551,7 @@
         .then(function (html) {
           var m = /name="dash-build" content="([a-f0-9]+)"/.exec(html);
           // Load a fresh URL so the iPad can't hand back its saved copy of the old page.
-          if (m && m[1] !== '1a1aa64e3fad') location.replace(location.pathname + '?v=' + m[1] + location.hash);
+          if (m && m[1] !== '343f53eeda87') location.replace(location.pathname + '?v=' + m[1] + location.hash);
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 5 * 60 * 1000);
@@ -872,8 +871,7 @@
   }
 
   function evRow(ev, day) {
-    var past = !ev.allDay && new Date(ev.end) < new Date() && day === todayYmd();
-    return el('div', { class: 'ev' + (past ? ' past' : '') }, [
+    return el('div', { class: 'ev' }, [
       el('span', { class: 'ev-time', text: evTime(ev, day) }),
       el('span', { class: 'ev-dot', style: 'background:' + ev.color }),
       el('div', { class: 'ev-title' }, [
@@ -883,15 +881,23 @@
     ]);
   }
 
-  // Home card: only today's events, then one tappable line about what's coming up
-  // that opens the calendar page.
+  // Home card: today's events that aren't over yet, then one tappable line about what's
+  // coming up that opens the calendar page. Ended events stay on the calendar page.
+  var calTimer = null;
   function renderCalendar(d, body) {
     (d.errors || []).forEach(function (e) { body.appendChild(el('p', { class: 'err', text: e })); });
     var t = todayYmd();
-    var today = d.events.filter(function (ev) { return onDay(ev, t); });
+    var all = d.events.filter(function (ev) { return onDay(ev, t); });
+    var today = all.filter(function (ev) { return ev.allDay || new Date(ev.end) > new Date(); });
     var later = d.events.filter(function (ev) { return ev.day > t; });
-    if (!today.length) body.appendChild(el('p', { class: 'empty', text: 'Nothing scheduled today.' }));
+    if (!today.length) body.appendChild(el('p', { class: 'empty', text: all.length ? 'Nothing left today.' : 'Nothing scheduled today.' }));
     today.forEach(function (ev) { body.appendChild(evRow(ev, t)); });
+    // Redraw the moment the next event ends, so it doesn't linger until the next refresh.
+    clearTimeout(calTimer);
+    var ends = today.filter(function (ev) { return !ev.allDay; }).map(function (ev) { return new Date(ev.end) - new Date(); });
+    if (ends.length) {
+      calTimer = setTimeout(function () { body.innerHTML = ''; renderCalendar(d, body); }, Math.min(Math.min.apply(null, ends) + 500, 864e5));
+    }
 
     var line = el('button', { class: 'cal-more', type: 'button' });
     if (later.length) {
